@@ -3,10 +3,10 @@
 Set up a capable local coding assistant without having to guess which model,
 quantization, or context window fits your machine.
 
-The project detects your hardware, recommends a model for your goal, validates
-that it actually fits in GPU memory, and configures Ollama, Cline, and Codex.
-Model-specific profiles are exposed through stable `local-code:*` aliases, so
-your tools do not need to change when the recommended model does.
+The project detects your hardware, recommends models for your goal, validates
+that they actually work, and connects the result to supported coding tools it
+finds on the machine. Stable `local-code:*` aliases keep those tools working
+when the underlying recommendation changes.
 
 ## Quick start
 
@@ -45,12 +45,14 @@ After you approve the displayed plan, setup:
 
 1. Installs missing prerequisites.
 2. Starts Ollama on localhost and detects available VRAM.
-3. Selects one model and sensible safe, daily, and maximum contexts.
-4. Downloads only the selected base model.
-5. Stages aliases and tests allocation, GPU residency, tool calls, and context.
-6. Promotes `local-code:safe`, `local-code:daily`, and `local-code:max` only
-   after validation succeeds.
-7. Configures Cline and Codex and keeps rollback artifacts.
+3. Selects an agent model and safe, daily, and maximum contexts.
+4. Adds a small autocomplete model and embedding model only when VRAM allows.
+5. Downloads only those selected role models.
+6. Tests allocation, GPU residency, tools, long context, fill-in-the-middle,
+   and embeddings before publishing stable aliases.
+7. Detects installed coding tools, safely configures supported integrations,
+   and writes guided steps for UI-only cases.
+8. Keeps benchmarks, snapshots, and rollback artifacts.
 
 Expect the applied validation to use substantial GPU memory for several
 minutes. If a candidate fails, setup stops before redirecting your tools and
@@ -58,10 +60,11 @@ leaves the evidence needed to diagnose it.
 
 ## After setup
 
-- Reload VS Code once, open Cline, and use its configured local Ollama model.
-- Run `codex-local-code` for Codex with the validated daily profile.
+- Reload VS Code once if Cline was installed during setup.
+- Run `codex-local-code` for the validated Codex daily profile.
 - Ollama listens on `http://127.0.0.1:11434` by default.
-- Cline's local provider needs no API key.
+- Local providers need no API key.
+- Open the generated `INTEGRATION-GUIDE.md` for any remaining UI-only step.
 
 Plans and current-run output are written to `results/` and `generated/`.
 Committed measurements from the original 24 GiB Qwen3.5 validation are kept
@@ -77,13 +80,14 @@ python .\scripts\recommend_setup.py --lane balanced
 # Preview the generated plan.
 .\scripts\apply-adaptive-setup.ps1 -Lane balanced
 
-# Apply it; add -Pull only if its selected model is not installed.
+# Apply it; add -Pull only if its selected role models are not installed.
 .\scripts\apply-adaptive-setup.ps1 -Lane balanced -Apply -Pull
 ```
 
 More detail:
 
 - [Adaptive setup and model selection](docs/ADAPTIVE-SETUP.md)
+- [Coding-tool integrations](docs/INTEGRATIONS.md)
 - [Step-by-step procedure](docs/PROCEDURE.md)
 - [Validated Qwen3.5 example](docs/VALIDATED-QWEN35.md)
 - [Measured setup report](docs/SETUP_REPORT.md)

@@ -1,26 +1,62 @@
 param(
     [ValidateSet('fast', 'balanced', 'long_context', 'coding_quality')]
     [string]$Lane = 'balanced',
-    [string]$ModelsPath = (Join-Path $env:USERPROFILE '.ollama\models'),
+    [string]$ModelsPath,
     [bool]$InstallCline = $true,
     [bool]$InstallCodex = $true,
-    [switch]$Apply
+    [switch]$Apply,
+    [switch]$FriendlyOutput
 )
 
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($ModelsPath)) {
+    $ModelsPath = $env:OLLAMA_MODELS
+    if ([string]::IsNullOrWhiteSpace($ModelsPath)) {
+        $ModelsPath = [Environment]::GetEnvironmentVariable('OLLAMA_MODELS', 'User')
+    }
+    if ([string]::IsNullOrWhiteSpace($ModelsPath)) {
+        $ModelsPath = Join-Path $env:USERPROFILE '.ollama\models'
+    }
+}
 $root = Split-Path -Parent $PSScriptRoot
 $planPath = Join-Path $root 'results\adaptive-plan.json'
+$plannedHarnesses = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+if ($InstallCline) { [void]$plannedHarnesses.Add('Cline (install/configure)') }
+if ($InstallCodex) { [void]$plannedHarnesses.Add('Codex CLI (install/configure)') }
+$commandHarnesses = [ordered]@{
+    code = 'VS Code native AI'
+    opencode = 'OpenCode'
+    copilot = 'Copilot CLI'
+    qwen = 'Qwen Code'
+    aider = 'Aider'
+    zed = 'Zed'
+    idea64 = 'JetBrains IDEs'
+    pycharm = 'JetBrains IDEs'
+    webstorm = 'JetBrains IDEs'
+    rider = 'JetBrains IDEs'
+}
+foreach ($entry in $commandHarnesses.GetEnumerator()) {
+    if (Get-Command $entry.Key -ErrorAction SilentlyContinue) {
+        [void]$plannedHarnesses.Add($entry.Value)
+    }
+}
+if (Get-Command code -ErrorAction SilentlyContinue) {
+    $extensions = @(& code --list-extensions 2>$null)
+    if ($extensions -contains 'continue.continue') { [void]$plannedHarnesses.Add('Continue') }
+    if ($extensions -contains 'rooveterinaryinc.roo-cline') { [void]$plannedHarnesses.Add('Roo Code') }
+}
 $steps = @(
     'Install Python 3.12 when absent (WinGet)',
     'Install Ollama when absent (WinGet)',
     "Persist localhost-only Ollama runtime and model store: $ModelsPath",
     'Start Ollama and detect accelerator/VRAM from its runtime evidence',
-    "Generate the $Lane recommendation plan",
-    'Pull only the selected base model',
-    'Stage and benchmark safe/daily/max aliases before promotion',
-    'Install/configure the pinned Cline VS Code extension when requested',
+    "Select the $Lane agent model and optional autocomplete/embedding models that fit",
+    'Download only the recommended role models that are missing',
+    'Stage and validate every role before publishing stable local-code aliases',
+    'Install the tested Cline extension when absent; preserve an existing version',
     'Install/configure the Codex CLI local launcher when requested',
-    'Retain model, benchmark, backup, and rollback artifacts'
+    'Detect installed coding harnesses and register the validated aliases where supported',
+    'Retain benchmarks, configuration snapshots, guided steps, and rollback artifacts'
 )
 if (-not $Apply) {
     [ordered]@{
@@ -30,6 +66,9 @@ if (-not $Apply) {
         models_path = $ModelsPath
         install_cline = $InstallCline
         install_codex = $InstallCodex
+        harnesses = @($plannedHarnesses | Sort-Object)
+        integration_policy = 'Configure detected harnesses automatically when a supported, reversible adapter exists; retain guided steps otherwise.'
+        role_policy = 'Always configure the agent model; add autocomplete and embeddings only when VRAM headroom permits.'
         steps = $steps
         note = 'No changes were made.'
     } | ConvertTo-Json -Depth 5
@@ -112,20 +151,29 @@ if (Test-Path -LiteralPath $ollamaDatabase) {
 & python (Join-Path $PSScriptRoot 'recommend_setup.py') --lane $Lane --output $planPath
 if ($LASTEXITCODE -ne 0) { throw 'Capability detection could not produce a recommendation.' }
 
+$clineInstalled = $false
 $clineReady = $false
 if ($InstallCline) {
-    & code --install-extension 'saoudrizwan.claude-dev@4.1.6' --force
-    if ($LASTEXITCODE -ne 0) { throw 'Cline extension installation failed' }
-    $clineDatabase = Join-Path $env:APPDATA 'Code\User\globalStorage\state.vscdb'
-    if (-not (Test-Path -LiteralPath $clineDatabase)) {
-        Start-Process -FilePath (Get-Command code).Source -ArgumentList @('--new-window', $root) | Out-Null
-        $clineDeadline = [DateTime]::UtcNow.AddSeconds(45)
-        do { Start-Sleep -Seconds 2 } until ((Test-Path -LiteralPath $clineDatabase) -or [DateTime]::UtcNow -ge $clineDeadline)
+    $installedExtensions = @(& code --list-extensions --show-versions)
+    $clineExtension = $installedExtensions | Where-Object { $_ -match '^saoudrizwan\.claude-dev@' } | Select-Object -First 1
+    if (-not $clineExtension) {
+        & code --install-extension 'saoudrizwan.claude-dev@4.1.6'
+        if ($LASTEXITCODE -ne 0) { throw 'Cline extension installation failed' }
+        $clineExtension = 'saoudrizwan.claude-dev@4.1.6'
     }
-    if (-not (Test-Path -LiteralPath $clineDatabase)) {
-        throw 'VS Code did not initialize its state database. Open VS Code once, then rerun the bootstrap.'
+    $clineInstalled = $true
+    if ($clineExtension -eq 'saoudrizwan.claude-dev@4.1.6') {
+        $clineDatabase = Join-Path $env:APPDATA 'Code\User\globalStorage\state.vscdb'
+        if (-not (Test-Path -LiteralPath $clineDatabase)) {
+            Start-Process -FilePath (Get-Command code).Source -ArgumentList @('--new-window', $root) | Out-Null
+            $clineDeadline = [DateTime]::UtcNow.AddSeconds(45)
+            do { Start-Sleep -Seconds 2 } until ((Test-Path -LiteralPath $clineDatabase) -or [DateTime]::UtcNow -ge $clineDeadline)
+        }
+        if (-not (Test-Path -LiteralPath $clineDatabase)) {
+            throw 'VS Code did not initialize its state database. Open VS Code once, then rerun the bootstrap.'
+        }
+        $clineReady = $true
     }
-    $clineReady = $true
 }
 
 $codexReady = $false
@@ -144,12 +192,20 @@ $applyParameters = @{
     Endpoint = $endpoint
     Apply = $true
     Pull = $true
+    QuietResult = $true
 }
 if ($clineReady) { $applyParameters.ConfigureCline = $true }
 if ($codexReady) { $applyParameters.ConfigureCodex = $true }
+$applyParameters.ConfigureIntegrations = $true
 & (Join-Path $PSScriptRoot 'apply-adaptive-setup.ps1') @applyParameters
+if ($LASTEXITCODE -ne 0) { throw 'Adaptive model setup failed.' }
 
 $selected = (Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json).lanes.$Lane
+$applyResult = Get-Content -LiteralPath (Join-Path $root 'results\latest-apply.json') -Raw | ConvertFrom-Json
+if ($applyResult.lane -ne $Lane -or $applyResult.base_model -ne $selected.base_model) {
+    throw 'The retained apply result does not match this bootstrap plan.'
+}
+$artifactDirectory = $applyResult.artifact_directory
 $bootstrapResult = [ordered]@{
     status = 'PASS'
     captured_at = [DateTimeOffset]::Now.ToString('o')
@@ -157,11 +213,35 @@ $bootstrapResult = [ordered]@{
     base_model = $selected.base_model
     daily_alias = $selected.aliases.daily
     daily_context = $selected.contexts.daily
+    roles = $selected.roles
     ollama_endpoint = $endpoint
+    cline_installed = $clineInstalled
     cline_installed_and_configured = $clineReady
     codex_installed_and_configured = $codexReady
+    integrations = $applyResult.integrations
     plan = $planPath
-    next_step = if ($clineReady) { 'Reload VS Code once, then open Cline. It will use local Ollama without an API key.' } else { 'No UI reload is required.' }
+    artifact_directory = $artifactDirectory
+    integration_guide = if ($applyResult.integrations) { $applyResult.integrations.guide } else { $null }
+    next_step = if ($clineReady) { 'Reload VS Code once. Detected tools are ready; any remaining UI-only steps are in the integration guide.' } else { 'Detected tools are ready; open the integration guide for any UI-only step.' }
 }
-$bootstrapResult | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $root 'results\bootstrap-result.json') -Encoding utf8
-$bootstrapResult | ConvertTo-Json -Depth 6
+$bootstrapJson = $bootstrapResult | ConvertTo-Json -Depth 8
+$bootstrapJson | Set-Content -LiteralPath (Join-Path $root 'results\bootstrap-result.json') -Encoding utf8
+if ($FriendlyOutput) {
+    $configured = @($applyResult.integrations.results | Where-Object { $_.status -eq 'configured' } | ForEach-Object { $_.id })
+    $guided = @($applyResult.integrations.results | Where-Object { $_.status -eq 'guided' } | ForEach-Object { $_.id })
+    $extraRoles = @(
+        $selected.roles.PSObject.Properties |
+            Where-Object { $_.Name -ne 'agent' -and $null -ne $_.Value } |
+            ForEach-Object { $_.Value.alias }
+    )
+    Write-Host ''
+    Write-Host 'Setup complete.'
+    Write-Host "Agent:       $($selected.aliases.daily) ($($selected.contexts.daily) tokens)"
+    Write-Host "Extra roles: $(if ($extraRoles.Count) { $extraRoles -join ', ' } else { 'none on this VRAM tier' })"
+    Write-Host "Configured:  $(if ($configured.Count) { $configured -join ', ' } else { 'no installed harnesses detected' })"
+    if ($guided.Count) { Write-Host "Guided:      $($guided -join ', ')" }
+    Write-Host "Artifacts:   $artifactDirectory"
+    Write-Host "Next:        $($bootstrapResult.next_step)"
+} else {
+    $bootstrapJson
+}

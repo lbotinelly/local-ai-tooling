@@ -11,6 +11,7 @@ $resultPath = Join-Path $artifact 'apply-result.json'
 $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
 $before = Join-Path $artifact 'before'
 $actions = [System.Collections.Generic.List[string]]::new()
+$partial = $false
 
 foreach ($profile in @('safe', 'daily', 'max')) {
     $alias = $result.aliases.$profile
@@ -21,11 +22,30 @@ foreach ($profile in @('safe', 'daily', 'max')) {
         $actions.Add("remove setup-created alias $alias")
     }
 }
+if ($result.role_aliases) {
+    foreach ($property in $result.role_aliases.PSObject.Properties) {
+        $oldModelfile = Join-Path $before "$($property.Name).Modelfile"
+        if (Test-Path -LiteralPath $oldModelfile) {
+            $actions.Add("restore prior role alias $($property.Value) from $oldModelfile")
+        } else {
+            $actions.Add("remove setup-created role alias $($property.Value)")
+        }
+    }
+}
+if ($result.disabled_role_aliases) {
+    foreach ($property in $result.disabled_role_aliases.PSObject.Properties) {
+        $oldModelfile = Join-Path $before "disabled-$($property.Name).Modelfile"
+        $actions.Add("restore previously retired role alias $($property.Value) from $oldModelfile")
+    }
+}
 if ($result.configure_cline) {
     $actions.Add('restore Cline fields from the captured field-level snapshot')
 }
 if ($result.configure_codex) {
     $actions.Add('restore or remove the generated Codex profile and launcher')
+}
+if ($result.configure_integrations) {
+    $actions.Add('restore automatic harness integrations from their transactional snapshots')
 }
 
 if (-not $Apply) {
@@ -34,15 +54,48 @@ if (-not $Apply) {
 }
 
 $env:OLLAMA_HOST = ([Uri]$Endpoint).Authority
+$installedAliases = @((Invoke-RestMethod -Uri "$Endpoint/api/tags" -TimeoutSec 15).models.name)
 foreach ($profile in @('safe', 'daily', 'max')) {
     $alias = $result.aliases.$profile
     $oldModelfile = Join-Path $before "${profile}.Modelfile"
     if (Test-Path -LiteralPath $oldModelfile) {
         & ollama create $alias -f $oldModelfile
-    } else {
+    } elseif ($alias -in $installedAliases) {
         & ollama rm $alias
+    } else {
+        continue
     }
     if ($LASTEXITCODE -ne 0) { throw "Failed to roll back alias $alias" }
+}
+if ($result.role_aliases) {
+    foreach ($property in $result.role_aliases.PSObject.Properties) {
+        $oldModelfile = Join-Path $before "$($property.Name).Modelfile"
+        if (Test-Path -LiteralPath $oldModelfile) {
+            & ollama create $property.Value -f $oldModelfile
+        } elseif ($property.Value -in $installedAliases) {
+            & ollama rm $property.Value
+        } else {
+            continue
+        }
+        if ($LASTEXITCODE -ne 0) { throw "Failed to roll back role alias $($property.Value)" }
+    }
+}
+if ($result.disabled_role_aliases) {
+    foreach ($property in $result.disabled_role_aliases.PSObject.Properties) {
+        $oldModelfile = Join-Path $before "disabled-$($property.Name).Modelfile"
+        & ollama create $property.Value -f $oldModelfile
+        if ($LASTEXITCODE -ne 0) { throw "Failed to restore retired role alias $($property.Value)" }
+    }
+}
+
+if ($result.configure_integrations) {
+    $integrationArtifact = Join-Path $artifact 'integrations'
+    if (Test-Path -LiteralPath (Join-Path $integrationArtifact 'integrations-before.json')) {
+        $integrationRollback = & python (Join-Path $PSScriptRoot 'integration_manager.py') rollback `
+            --artifact-directory $integrationArtifact | Out-String | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0) { throw 'Harness integration rollback failed' }
+        if ($integrationRollback.status -ne 'ROLLED_BACK') { $partial = $true }
+    }
 }
 
 if ($result.configure_cline) {
@@ -63,4 +116,9 @@ if ($result.configure_codex) {
     elseif (Test-Path -LiteralPath $installedLauncher) { Remove-Item -LiteralPath $installedLauncher -Force }
 }
 
-[ordered]@{ status = 'ROLLED_BACK'; artifact_directory = [string]$artifact; actions = $actions } | ConvertTo-Json -Depth 5
+[ordered]@{
+    status = if ($partial) { 'PARTIAL' } else { 'ROLLED_BACK' }
+    artifact_directory = [string]$artifact
+    actions = $actions
+    integration_rollback = $integrationRollback
+} | ConvertTo-Json -Depth 8

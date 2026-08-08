@@ -1,4 +1,6 @@
 # Generated profiles
 
-Validated Modelfiles, benchmark output, harness configuration, and rollback
-snapshots created by adaptive apply runs are written here and ignored by Git.
+Validated role Modelfiles, benchmark output, integration guides, configuration
+snapshots, and rollback state created by adaptive apply runs are written to
+timestamped directories here and ignored by Git. Runs are never reused, so an
+older setup remains independently inspectable and reversible.

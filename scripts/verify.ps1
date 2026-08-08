@@ -27,6 +27,9 @@ $maxModel = $null
 $dailyContext = 0
 $codexProfileName = $null
 $codexLauncherName = $null
+$roleModels = @()
+$artifactDirectory = $null
+$applyResult = $null
 if ($ValidatedQwen35) {
     $baseModel = 'qwen3.5:9b-q4_K_M'
     $safeModel = 'qwen35-tools:safe'
@@ -47,6 +50,25 @@ if ($ValidatedQwen35) {
     $dailyContext = [int]$choice.contexts.daily
     $codexProfileName = 'local-code.config.toml'
     $codexLauncherName = 'codex-local-code.ps1'
+    $roleModels = @(
+        $choice.roles.PSObject.Properties |
+            Where-Object { $_.Name -ne 'agent' -and $null -ne $_.Value } |
+            ForEach-Object { $_.Value.alias }
+    )
+    $safeId = ($choice.catalog_id -replace '[^A-Za-z0-9_.-]', '-')
+    $artifactRoot = Join-Path $root "generated\$Lane-$safeId"
+    $candidateResults = @(
+        Get-ChildItem -LiteralPath $artifactRoot -Recurse -Filter 'apply-result.json' -File -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTimeUtc -Descending
+    )
+    foreach ($candidateResult in $candidateResults) {
+        $candidate = Get-Content -LiteralPath $candidateResult.FullName -Raw | ConvertFrom-Json
+        if ($candidate.lane -eq $Lane -and $candidate.base_model -eq $baseModel) {
+            $applyResult = $candidate
+            $artifactDirectory = $candidate.artifact_directory
+            break
+        }
+    }
 }
 $measuredRoot = if ($ValidatedQwen35) {
     Join-Path $root 'evidence\qwen35-24gb\results'
@@ -66,7 +88,7 @@ if (-not ($listeners.Line -match $listenerPattern)) {
     throw "Ollama is not bound to ${expectedHost}: $($listeners.Line -join '; ')"
 }
 $tags = Invoke-RestMethod -Uri "$Endpoint/api/tags" -TimeoutSec 15
-$required = @($baseModel, $safeModel, $dailyModel, $maxModel)
+$required = @($baseModel, $safeModel, $dailyModel, $maxModel) + $roleModels
 $names = @($tags.models.name)
 $missing = @($required | Where-Object { $_ -notin $names })
 if ($missing) { throw "Missing aliases: $($missing -join ', ')" }
@@ -111,11 +133,22 @@ if (-not $call -or $call.function.name -ne 'read_file' -or $call.function.argume
 $codexProfile = Join-Path $env:USERPROFILE ".codex\$codexProfileName"
 $codexLauncher = Join-Path $env:APPDATA "npm\$codexLauncherName"
 $cline = $null
+$integrations = $null
 if (-not $SkipHarnessChecks) {
-    if (-not (Test-Path -LiteralPath $codexProfile)) { throw "Missing Codex profile: $codexProfile" }
-    if (-not (Test-Path -LiteralPath $codexLauncher)) { throw "Missing Codex launcher: $codexLauncher" }
-    $cline = & python (Join-Path $PSScriptRoot 'configure-cline.py') inspect --model $dailyModel --context $dailyContext | ConvertFrom-Json
-    if (-not $cline.matches) { throw 'Cline does not match the validated local profile' }
+    if ($ValidatedQwen35 -or $applyResult.configure_codex) {
+        if (-not (Test-Path -LiteralPath $codexProfile)) { throw "Missing Codex profile: $codexProfile" }
+        if (-not (Test-Path -LiteralPath $codexLauncher)) { throw "Missing Codex launcher: $codexLauncher" }
+    }
+    if ($ValidatedQwen35 -or $applyResult.configure_cline) {
+        $cline = & python (Join-Path $PSScriptRoot 'configure-cline.py') inspect --model $dailyModel --context $dailyContext | ConvertFrom-Json
+        if (-not $cline.matches) { throw 'Cline does not match the validated local profile' }
+    }
+    $integrationArtifact = if ($artifactDirectory) { Join-Path $artifactDirectory 'integrations' } else { $null }
+    if ($integrationArtifact -and (Test-Path -LiteralPath (Join-Path $integrationArtifact 'integration-result.json'))) {
+        $integrations = & python (Join-Path $PSScriptRoot 'integration_manager.py') inspect `
+            --artifact-directory $integrationArtifact | ConvertFrom-Json
+        if ($integrations.status -ne 'PASS') { throw 'One or more managed harness configuration files changed after setup' }
+    }
 }
 $expectedExpose = if ($NetworkAccess -eq 'Lan') { 1 } else { 0 }
 $ollamaApp = & python (Join-Path $PSScriptRoot 'configure-ollama-app.py') inspect --expose $expectedExpose | ConvertFrom-Json
@@ -161,6 +194,7 @@ if (-not $SkipEnvironmentCheck) {
     codex_profile = $codexProfile
     codex_launcher = $codexLauncher
     cline = $cline.settings
+    integrations = $integrations
     ollama_app = $ollamaApp
     user_environment = $userEnvironment
     environment_check_skipped = [bool]$SkipEnvironmentCheck

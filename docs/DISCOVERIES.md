@@ -28,6 +28,13 @@
 - Generic aliases are staged under `local-code-candidate:*`. Stable
   `local-code:safe|daily|max` aliases are written only after all tests pass, so
   a failed experiment does not redirect Cline or Codex.
+- One large agent model is not the best fit for every editor operation.
+  Fill-in-the-middle autocomplete and vector embeddings have different
+  interfaces and latency needs, so the adaptive plan assigns dedicated models
+  only when the selected agent leaves enough conservative VRAM budget.
+- Keeping `OLLAMA_MAX_LOADED_MODELS=1` makes this safe on constrained hosts:
+  agent, autocomplete, and embedding models swap through one residency slot
+  instead of being assumed to fit simultaneously.
 
 ## Context calibration
 
@@ -57,6 +64,10 @@
   state inside the `saoudrizwan.claude-dev` row of VS Code's `state.vscdb`, not
   the newer standalone `~/.cline/data/settings/providers.json` layout. The
   installed extension source supplied the exact six field names used here.
+- That SQLite adapter is now gated on the exact 4.1.6 extension directory. A
+  newer IDE extension without a public compatible writer receives guided steps
+  rather than legacy fields being written optimistically. Installed Cline CLI
+  versions use Ollama's current public launcher instead.
 - Cline has no installed command-line runner, so its configuration is verified
   transactionally and its transport/model behavior is covered by the native
   Ollama tool benchmark. A VS Code reload and one manual Cline prompt remain the
@@ -72,3 +83,16 @@
   still work. The full coding smoke consumed a surprisingly high reported
   108,167 tokens for a tiny fix; this is suitable for validation, but daily
   prompts should be explicit and scoped.
+- Current Ollama exposes supported coding-tool configuration through
+  `ollama launch <tool> --model <model> --config` and a matching `--restore`
+  flow. That public adapter is preferred for VS Code, Codex, OpenCode, Copilot,
+  Cline CLI, Qwen Code, and Codex App. The integration catalog still checks
+  which tools are actually installed before acting.
+- Continue, Aider, Zed, and JetBrains ACP have public file formats that can be
+  merged without replacing unrelated settings. Every edited file is hashed and
+  snapshotted. Rollback restores it only if it still matches setup's output;
+  post-setup user edits cause a manual handoff instead.
+- Xcode and Roo Code require UI choices in their current supported local-model
+  flows. Detection produces exact guided steps rather than automating private
+  editor state. JSON-with-comments receives the same safe guided fallback when
+  a strict merge would lose formatting or comments.

@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "updated": "2026-08-07",
+  "schema_version": 2,
+  "updated": "2026-08-08",
   "policy": {
     "minimum_free_vram_gib": 1.0,
     "coding_context_floor": 65536,
@@ -13,8 +13,49 @@
     {"name": "Qwen3-Coder tags", "url": "https://ollama.com/library/qwen3-coder/tags"},
     {"name": "Qwen3-Coder announcement", "url": "https://qwenlm.github.io/blog/qwen3-coder/"},
     {"name": "Devstral Small 2 tags", "url": "https://ollama.com/library/devstral-small-2/tags"},
-    {"name": "gpt-oss tags", "url": "https://ollama.com/library/gpt-oss/tags"}
+    {"name": "gpt-oss tags", "url": "https://ollama.com/library/gpt-oss/tags"},
+    {"name": "Continue autocomplete guidance", "url": "https://docs.continue.dev/customize/model-providers/top-level/ollama"},
+    {"name": "Qwen2.5-Coder tags", "url": "https://ollama.com/library/qwen2.5-coder/tags"},
+    {"name": "EmbeddingGemma tags", "url": "https://ollama.com/library/embeddinggemma/tags"}
   ],
+  "auxiliary_models": {
+    "autocomplete": [
+      {
+        "id": "qwen25-coder-05b-base",
+        "ollama_tag": "qwen2.5-coder:0.5b-base",
+        "weight_gib": 0.52,
+        "budget_gib": 1.0,
+        "context": 32768,
+        "capabilities": ["fim"]
+      },
+      {
+        "id": "qwen25-coder-15b-base",
+        "ollama_tag": "qwen2.5-coder:1.5b-base",
+        "weight_gib": 0.97,
+        "budget_gib": 2.0,
+        "context": 32768,
+        "capabilities": ["fim"]
+      },
+      {
+        "id": "qwen25-coder-3b-base",
+        "ollama_tag": "qwen2.5-coder:3b-base",
+        "weight_gib": 1.9,
+        "budget_gib": 3.5,
+        "context": 32768,
+        "capabilities": ["fim"]
+      }
+    ],
+    "embedding": [
+      {
+        "id": "embeddinggemma-300m-q4",
+        "ollama_tag": "embeddinggemma:300m-qat-q4_0",
+        "weight_gib": 0.24,
+        "budget_gib": 0.5,
+        "context": 2048,
+        "capabilities": ["embedding"]
+      }
+    ]
+  },
   "models": [
     {
       "id": "qwen35-2b-q4",

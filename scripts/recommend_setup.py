@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "recommendations" / "model-catalog.json"
 DEFAULT_OUTPUT = ROOT / "results" / "adaptive-plan.json"
 LANES = ("fast", "balanced", "long_context", "coding_quality")
+AUXILIARY_ROLES = ("autocomplete", "embedding")
 
 
 def contexts_for(model: dict, vram_gib: float) -> dict[str, int]:
@@ -28,17 +29,59 @@ def contexts_for(model: dict, vram_gib: float) -> dict[str, int]:
     return {key: int(value) for key, value in model["contexts"].items()}
 
 
-def model_entry(model: dict, vram_gib: float, lane: str) -> dict:
+def auxiliary_roles(catalog: dict, model: dict, vram_gib: float) -> tuple[dict[str, dict | None], float]:
+    remaining = max(0.0, float(vram_gib) - float(model["min_vram_gib"]))
+    selected: dict[str, dict | None] = {}
+    for role in AUXILIARY_ROLES:
+        eligible = [
+            candidate
+            for candidate in catalog.get("auxiliary_models", {}).get(role, [])
+            if float(candidate["budget_gib"]) <= remaining
+        ]
+        if not eligible:
+            selected[role] = None
+            continue
+        candidate = max(eligible, key=lambda item: (float(item["budget_gib"]), float(item["weight_gib"])))
+        selected[role] = {
+            "role": role,
+            "catalog_id": candidate["id"],
+            "base_model": candidate["ollama_tag"],
+            "alias": f"local-code:{role}",
+            "weight_gib": candidate["weight_gib"],
+            "budget_gib": candidate["budget_gib"],
+            "context": int(candidate["context"]),
+            "capabilities": candidate["capabilities"],
+            "requires_benchmark": True,
+        }
+        remaining -= float(candidate["budget_gib"])
+    return selected, round(remaining, 3)
+
+
+def model_entry(catalog: dict, model: dict, vram_gib: float, lane: str) -> dict:
     contexts = contexts_for(model, vram_gib)
     validation = model.get("validation")
     validation_applies = bool(validation and vram_gib >= validation["host_vram_gib"])
     aliases = {key: f"local-code:{key}" for key in ("safe", "daily", "max")}
+    auxiliary, remaining = auxiliary_roles(catalog, model, vram_gib)
+    roles = {
+        "agent": {
+            "role": "agent",
+            "catalog_id": model["id"],
+            "base_model": model["ollama_tag"],
+            "alias": aliases["daily"],
+            "context": contexts["daily"],
+            "capabilities": model["capabilities"],
+            "requires_benchmark": not validation_applies,
+        },
+        **auxiliary,
+    }
     return {
         "lane": lane,
         "catalog_id": model["id"],
         "base_model": model["ollama_tag"],
         "family": model["family"],
         "weight_gib": model["weight_gib"],
+        "min_vram_gib": model["min_vram_gib"],
         "native_context": model["native_context"],
         "contexts": contexts,
         "aliases": aliases,
@@ -47,6 +90,8 @@ def model_entry(model: dict, vram_gib: float, lane: str) -> dict:
         "catalog_score": model["scores"][lane],
         "previously_validated_on_this_tier": validation_applies,
         "requires_benchmark": not validation_applies,
+        "roles": roles,
+        "auxiliary_budget_remaining_gib": remaining,
     }
 
 
@@ -72,7 +117,7 @@ def recommend(catalog: dict, capabilities: dict, active_lane: str = "balanced") 
                 ),
                 reverse=True,
             )
-            lane_results[lane] = model_entry(ranked[0], vram, lane) if ranked else None
+            lane_results[lane] = model_entry(catalog, ranked[0], vram, lane) if ranked else None
     selected = lane_results.get(active_lane)
     if selected and selected["requires_benchmark"]:
         warnings.append("The selected model/context is provisional until allocation, GPU residency, tool-use, and canary checks pass.")
@@ -85,7 +130,7 @@ def recommend(catalog: dict, capabilities: dict, active_lane: str = "balanced") 
         "lanes": lane_results,
         "selected": selected,
         "apply_policy": {
-            "download": "selected base model only; alternatives require explicit comparison",
+            "download": "selected agent and enabled auxiliary role models only; alternatives require explicit comparison",
             "promotion": "benchmark-gated",
             "kv_cache": "q8_0",
             "flash_attention": True,

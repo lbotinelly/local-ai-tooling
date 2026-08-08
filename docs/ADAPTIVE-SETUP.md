@@ -2,19 +2,19 @@
 
 This project turns detected host capabilities into a repeatable recommendation
 and validation workflow. Detection and planning are read-only. Applying a plan
-never downloads a model unless `-Pull` is supplied, and it does not redirect
-Cline or Codex unless every benchmark passes and `-ConfigureHarnesses` is
-supplied.
+never downloads a model unless `-Pull` is supplied, and it does not redirect a
+coding tool unless every selected role passes validation and integration
+configuration is requested.
 
 ## Fresh-machine bootstrap (Windows)
 
 `setup.ps1` is the friendly entry point for a clean
 Windows 10/11 machine. It first shows a numbered plan and asks for confirmation.
 If approved, it installs Python, Ollama, VS Code,
-the pinned/tested Cline extension, Node.js and Codex only when each is absent;
+the tested Cline extension, Node.js and Codex only when each is absent;
 persists the local-only Ollama settings; detects VRAM after Ollama starts;
-downloads only the selected model; runs the full staging gate; and configures
-Cline and Codex:
+downloads only the selected role models; runs the full staging gate; and
+configures Cline, Codex, and other detected supported harnesses:
 
 ```powershell
 .\setup.ps1
@@ -26,9 +26,12 @@ cancels without making changes.
 Options include `-Lane coding_quality`, `-ModelsPath D:\AI\Models`,
 `-InstallCline:$false`, and `-InstallCodex:$false`. The script uses WinGet for
 missing applications and fails rather than silently substituting packages when
-WinGet/App Installer is unavailable. Cline's automated state writer is pinned
-to the tested `saoudrizwan.claude-dev@4.1.6` layout. Reload VS Code once after
-bootstrap so its extension host reads the persisted local provider state.
+WinGet/App Installer is unavailable. A missing Cline extension is installed at
+the tested `saoudrizwan.claude-dev@4.1.6` layout; an existing version is never
+downgraded. Reload VS Code once after bootstrap when the versioned adapter was
+used so its extension host reads the persisted local provider state.
+Integrations that require an in-app choice, including Xcode, are retained as
+short guided steps instead of being changed through private state.
 
 The bootstrap is currently Windows-specific because the retained Cline and
 Ollama desktop configuration paths are Windows-specific. Capability detection,
@@ -80,6 +83,21 @@ The specialist lane is an option, not an automatic replacement. A nominal
 19 GiB weight on a 24 GiB GPU leaves much less KV/runtime headroom than the
 current 9B model, so the staging gate is essential.
 
+## Role-aware recommendations
+
+Every lane always selects one tool-capable `agent` model. The recommender then
+uses the remaining conservative VRAM budget for two optional specialist roles:
+
+- `local-code:autocomplete` uses a compact Qwen2.5-Coder base model with
+  fill-in-the-middle support.
+- `local-code:embedding` uses EmbeddingGemma for repository indexing and RAG.
+
+Smaller hosts may receive a smaller autocomplete model or no auxiliary role at
+all. Larger hosts receive the largest cataloged specialist that fits the
+remaining budget. Setup downloads and publishes only the roles in that
+machine's generated plan. `OLLAMA_MAX_LOADED_MODELS=1` remains the conservative
+default, so roles swap rather than accumulating in VRAM.
+
 ## Step-by-step usage
 
 From the repository root:
@@ -97,38 +115,42 @@ python .\scripts\recommend_setup.py --lane balanced
 # 4. Apply an already-installed selection, stage aliases, and run every gate.
 .\scripts\apply-adaptive-setup.ps1 -Lane balanced -Apply
 
-# 5. If and only if the selected base is absent, explicitly permit that one pull.
+# 5. If and only if selected role models are absent, permit those planned pulls.
 .\scripts\apply-adaptive-setup.ps1 -Lane coding_quality -Apply -Pull
 
-# 6. After successful validation, optionally configure Cline and install the
-#    generated codex-local-code launcher/profile.
+# 6. After successful validation, optionally configure all detected harnesses.
 .\scripts\apply-adaptive-setup.ps1 -Lane balanced -Apply -ConfigureHarnesses
 
 # 7. Verify the promoted plan. Live Ollama remains localhost-only by default.
 .\scripts\verify.ps1 -PlanPath .\results\adaptive-plan.json -Lane balanced
 ```
 
-Apply artifacts are retained under `generated/<lane>-<catalog-id>/`: all three
-Modelfiles, preexisting alias Modelfiles when present, raw allocation results,
-tool-call results, the synthetic canary and result, generated Codex files, the
-Cline field-level snapshot, and `apply-result.json`.
+Apply artifacts are retained under
+`generated/<lane>-<catalog-id>/<timestamp>/`: all three agent Modelfiles, any
+auxiliary-role Modelfiles, preexisting alias Modelfiles
+when present, raw allocation results, tool-call and role-validation results,
+the synthetic canary and result, generated Codex files, configuration
+snapshots, the integration handoff guide, and `apply-result.json`.
 
 Rollback is a dry run unless `-Apply` is supplied. It restores any prior
 generic alias Modelfiles and generated Codex files, rolls back only Cline's six
-changed fields, and removes generic aliases/files only when the selected apply
-created them:
+changed fields, calls supported Ollama integration restore flows, and restores
+managed config files only when they have not changed since setup. User changes
+made afterward are never overwritten automatically:
 
 ```powershell
-.\scripts\rollback-adaptive-setup.ps1 -ArtifactDirectory .\generated\balanced-qwen35-9b-q4
-.\scripts\rollback-adaptive-setup.ps1 -ArtifactDirectory .\generated\balanced-qwen35-9b-q4 -Apply
+$artifact = (Get-Content .\results\latest-apply.json -Raw | ConvertFrom-Json).artifact_directory
+.\scripts\rollback-adaptive-setup.ps1 -ArtifactDirectory $artifact
+.\scripts\rollback-adaptive-setup.ps1 -ArtifactDirectory $artifact -Apply
 ```
 
 ## Synthetic tier validation
 
 The recommendation engine is dependency-free and tested at 4, 6, 8, 12, 16,
 20, 24, 32, 40, 48, 80, 96 and 320 GiB. The test asserts that every lane stays
-inside the catalog's VRAM floor, every context is ordered, and no context
-exceeds the model's native limit:
+inside the catalog's VRAM floor, auxiliary roles remain within the remaining
+budget, every context is ordered, and no context exceeds the model's native
+limit:
 
 ```powershell
 cd .\scripts

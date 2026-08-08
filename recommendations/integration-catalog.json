@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "updated": "2026-08-08",
+  "sources": [
+    {"name": "Ollama launch CLI", "url": "https://docs.ollama.com/cli"},
+    {"name": "VS Code local models", "url": "https://docs.ollama.com/integrations/vscode"},
+    {"name": "Continue Ollama provider", "url": "https://docs.continue.dev/customize/model-providers/top-level/ollama"},
+    {"name": "Zed local models", "url": "https://zed.dev/docs/ai/use-a-local-model"},
+    {"name": "JetBrains local models", "url": "https://www.jetbrains.com/help/ai-assistant/use-custom-models.html"},
+    {"name": "JetBrains ACP", "url": "https://www.jetbrains.com/help/ai-assistant/acp.html"},
+    {"name": "Xcode Ollama", "url": "https://docs.ollama.com/integrations/xcode"},
+    {"name": "Aider Ollama", "url": "https://aider.chat/docs/llms/ollama.html"}
+  ],
+  "integrations": [
+    {
+      "id": "vscode",
+      "name": "VS Code native AI",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["code"]},
+      "mode": "ollama_launch",
+      "launch_id": "vscode",
+      "roles": ["agent"],
+      "minimum_context": 65536
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["cline"], "vscode_extensions": ["saoudrizwan.claude-dev"]},
+      "mode": "cline",
+      "launch_id": "cline",
+      "legacy_extension_version": "4.1.6",
+      "roles": ["agent"],
+      "minimum_context": 65536,
+      "guide": "In the Cline extension, select Ollama, use http://127.0.0.1:11434, choose local-code:daily, and use the validated context shown above. No API key is required."
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["codex"]},
+      "mode": "ollama_launch",
+      "launch_id": "codex",
+      "roles": ["agent"],
+      "minimum_context": 65536
+    },
+    {
+      "id": "codex-app",
+      "name": "Codex App",
+      "platforms": ["windows", "darwin"],
+      "detect": {
+        "paths": [
+          "{localappdata}/Programs/Codex/Codex.exe",
+          "{localappdata}/OpenAI/Codex/Codex.exe",
+          "{localappdata}/Programs/OpenAI Codex/Codex.exe",
+          "{appdata}/Microsoft/Windows/Start Menu/Programs/Codex*.lnk",
+          "/Applications/Codex.app"
+        ]
+      },
+      "mode": "ollama_launch",
+      "launch_id": "chatgpt",
+      "roles": ["agent"],
+      "minimum_context": 65536
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["opencode"]},
+      "mode": "ollama_launch",
+      "launch_id": "opencode",
+      "roles": ["agent"],
+      "minimum_context": 65536,
+      "acp": {"command": "opencode", "args": ["acp"]}
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["copilot"]},
+      "mode": "ollama_launch",
+      "launch_id": "copilot",
+      "roles": ["agent"],
+      "minimum_context": 65536
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["qwen"]},
+      "mode": "ollama_launch",
+      "launch_id": "qwen",
+      "roles": ["agent"],
+      "minimum_context": 65536
+    },
+    {
+      "id": "continue",
+      "name": "Continue",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"vscode_extensions": ["continue.continue"]},
+      "mode": "continue_yaml",
+      "roles": ["agent", "autocomplete", "embedding"]
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["aider"]},
+      "mode": "aider_yaml",
+      "roles": ["agent"]
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"commands": ["zed"], "paths": ["/Applications/Zed.app", "{localappdata}/Programs/Zed/Zed.exe"]},
+      "mode": "zed_json",
+      "roles": ["agent"]
+    },
+    {
+      "id": "roo-code",
+      "name": "Roo Code",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {"vscode_extensions": ["rooveterinaryinc.roo-cline"]},
+      "mode": "guided",
+      "roles": ["agent"],
+      "guide": "Select Ollama, use http://127.0.0.1:11434, and choose local-code:daily. Roo reads the context pinned in the alias."
+    },
+    {
+      "id": "jetbrains",
+      "name": "JetBrains IDEs",
+      "platforms": ["windows", "darwin", "linux"],
+      "detect": {
+        "commands": ["idea", "idea64", "pycharm", "webstorm", "rider"],
+        "paths": ["{home}/.jetbrains", "{programfiles}/JetBrains/*/bin/*.exe", "/Applications/IntelliJ IDEA.app"]
+      },
+      "mode": "jetbrains",
+      "roles": ["agent"],
+      "guide": "In AI Assistant, add Ollama at http://127.0.0.1:11434 and assign local-code:daily to core features."
+    },
+    {
+      "id": "xcode",
+      "name": "Xcode",
+      "platforms": ["darwin"],
+      "detect": {"commands": ["xcodebuild"], "paths": ["/Applications/Xcode.app"]},
+      "mode": "guided",
+      "roles": ["agent"],
+      "guide": "In Xcode Intelligence settings, add a Locally Hosted provider on port 11434 and select local-code:daily. Add an ACP agent separately for full agent behavior."
+    }
+  ]
+}
