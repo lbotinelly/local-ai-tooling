@@ -4,7 +4,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $env:OLLAMA_HOST = $OllamaHost
-$profileDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) 'profiles'
+$profileDirectory = Join-Path $PSScriptRoot 'profiles'
 $profiles = [ordered]@{
     'qwen35-tools:64k' = 'Modelfile.64k'
     'qwen35-tools:96k' = 'Modelfile.96k'
@@ -22,4 +22,3 @@ foreach ($entry in $profiles.GetEnumerator()) {
         throw "Failed to create $($entry.Key) from $modelfile"
     }
 }
-

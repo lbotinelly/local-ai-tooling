@@ -38,7 +38,8 @@
   not reject them; context shifting retained roughly 98,306 tokens, dropped the
   edges, and made the retrieval result invalid. The final canary is deliberately
   bounded to 128,225 tokens (65.22% of daily) and checks server logs for
-  truncation. Exact attempt data is in `results/attempt-history.json`.
+  truncation. Exact attempt data is in
+  `evidence/qwen35-24gb/results/attempt-history.json`.
 - The Ollama desktop app overrides inherited `OLLAMA_HOST` and
   `OLLAMA_CONTEXT_LENGTH` from its SQLite `settings` row. Its preexisting
   `expose=1` and 262,144-token default explained why an ordinary app restart

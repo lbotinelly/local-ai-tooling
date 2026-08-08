@@ -1,6 +1,6 @@
 # Hardware-adaptive local model setup
 
-This layer turns the one-machine Qwen setup into a repeatable recommendation
+This project turns detected host capabilities into a repeatable recommendation
 and validation workflow. Detection and planning are read-only. Applying a plan
 never downloads a model unless `-Pull` is supplied, and it does not redirect
 Cline or Codex unless every benchmark passes and `-ConfigureHarnesses` is
@@ -8,7 +8,7 @@ supplied.
 
 ## Fresh-machine bootstrap (Windows)
 
-`scripts/bootstrap-new-machine.ps1` is the end-to-end entry point for a clean
+`setup.ps1` is the friendly entry point for a clean
 Windows 10/11 machine. Its default applied run installs Python, Ollama, VS Code,
 the pinned/tested Cline extension, Node.js and Codex only when each is absent;
 persists the local-only Ollama settings; detects VRAM after Ollama starts;
@@ -16,8 +16,8 @@ downloads only the selected model; runs the full staging gate; and configures
 Cline and Codex. Preview it first:
 
 ```powershell
-.\scripts\bootstrap-new-machine.ps1
-.\scripts\bootstrap-new-machine.ps1 -Apply
+.\setup.ps1
+.\setup.ps1 -Apply
 ```
 
 Options include `-Lane coding_quality`, `-ModelsPath D:\AI\Models`,
@@ -63,7 +63,7 @@ candidate. Ollama allocation, exact reported context, 100% GPU residency,
 repeated tool calls and bounded long-context retrieval decide whether it is
 safe to promote.
 
-The current host's generated plan deliberately preserves the already-proven
+The committed 24 GiB reference evidence deliberately preserves the proven
 Qwen3.5 9B Q4 balanced profile:
 
 | Lane | Current 24 GiB recommendation | Contexts | Status |
@@ -79,7 +79,7 @@ current 9B model, so the staging gate is essential.
 
 ## Step-by-step usage
 
-From `local-qwen35-setup`:
+From the repository root:
 
 ```powershell
 # 1. Detect this host without changing it.

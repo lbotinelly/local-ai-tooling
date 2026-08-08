@@ -1,62 +1,90 @@
 # Local AI Tooling
 
-Reproducible, hardware-aware setup for running coding models locally with
-Ollama, Cline, and Codex. It detects available VRAM, recommends an appropriate
-model and context profile, validates GPU residency and tool use, and preserves
-the setup, evidence, discoveries, and rollback artifacts.
+Set up a capable local coding assistant without having to guess which model,
+quantization, or context window fits your machine.
 
-The automated fresh-machine bootstrap currently targets Windows 10/11. The
-capability detector and recommendation engine are also designed for Linux and
-macOS, but their complete installation wrappers are not yet included.
+The project detects your hardware, recommends a model for your goal, validates
+that it actually fits in GPU memory, and configures Ollama, Cline, and Codex.
+Model-specific profiles are exposed through stable `local-code:*` aliases, so
+your tools do not need to change when the recommended model does.
 
 ## Quick start
 
-From PowerShell:
+The automated installer currently supports Windows 10/11 with WinGet.
 
 ```powershell
-cd .\local-qwen35-setup
+git clone git@github.com:lbotinelly/local-ai-tooling.git
+cd .\local-ai-tooling
 
-# Preview every planned action. This changes nothing.
-.\scripts\bootstrap-new-machine.ps1
+# Preview every planned action. Changes nothing.
+.\setup.ps1
 
-# Install missing prerequisites, download the recommendation, validate it,
-# and configure Cline and Codex.
-.\scripts\bootstrap-new-machine.ps1 -Apply
+# Install missing tools, download one selected model, validate, and configure.
+.\setup.ps1 -Apply
 ```
 
-The bootstrap uses the balanced recommendation by default. Common options:
+The default `balanced` lane is the right choice for most people. You can choose
+a different goal without knowing a model name:
+
+| Lane | Best for |
+|---|---|
+| `fast` | Quick responses and lower VRAM use |
+| `balanced` | Everyday coding and tool use |
+| `long_context` | Large repositories and long sessions |
+| `coding_quality` | The strongest coding specialist that should fit |
 
 ```powershell
-.\scripts\bootstrap-new-machine.ps1 -Lane coding_quality -Apply
-.\scripts\bootstrap-new-machine.ps1 -ModelsPath D:\AI\Models -Apply
-.\scripts\bootstrap-new-machine.ps1 -InstallCodex:$false -Apply
+.\setup.ps1 -Lane coding_quality -Apply
+.\setup.ps1 -ModelsPath D:\AI\Models -Apply
+.\setup.ps1 -InstallCodex:$false -Apply
 ```
 
-For an existing Ollama installation, generate and inspect a recommendation
-without applying it:
+## What happens
+
+Without `-Apply`, the setup is a read-only preview. With `-Apply`, it:
+
+1. Installs missing prerequisites.
+2. Starts Ollama on localhost and detects available VRAM.
+3. Selects one model and sensible safe, daily, and maximum contexts.
+4. Downloads only the selected base model.
+5. Stages aliases and tests allocation, GPU residency, tool calls, and context.
+6. Promotes `local-code:safe`, `local-code:daily`, and `local-code:max` only
+   after validation succeeds.
+7. Configures Cline and Codex and keeps rollback artifacts.
+
+Expect the applied validation to use substantial GPU memory for several
+minutes. If a candidate fails, setup stops before redirecting your tools and
+leaves the evidence needed to diagnose it.
+
+## After setup
+
+- Reload VS Code once, open Cline, and use its configured local Ollama model.
+- Run `codex-local-code` for Codex with the validated daily profile.
+- Ollama listens on `http://127.0.0.1:11434` by default.
+- Cline's local provider needs no API key.
+
+Plans and current-run output are written to `results/` and `generated/`.
+Committed measurements from the original 24 GiB Qwen3.5 validation are kept
+separately under `evidence/qwen35-24gb/`; they are evidence, not a fixed model
+requirement.
+
+## Existing installations and advanced use
 
 ```powershell
+# Detect hardware and generate a recommendation without applying it.
 python .\scripts\recommend_setup.py --lane balanced
+
+# Preview the generated plan.
 .\scripts\apply-adaptive-setup.ps1 -Lane balanced
+
+# Apply it; add -Pull only if its selected model is not installed.
+.\scripts\apply-adaptive-setup.ps1 -Lane balanced -Apply -Pull
 ```
 
-## What to expect
+More detail:
 
-- The default endpoint is localhost only: `http://127.0.0.1:11434`.
-- A dry run does not install software, download models, or change configuration.
-- `-Apply` may install missing tools and downloads only the selected base model.
-- New model profiles are staged and tested before stable aliases are promoted.
-- Validation uses substantial GPU memory and may take several minutes.
-- A failed validation stops safely and leaves evidence for diagnosis.
-- Cline uses the local Ollama provider without an API key; reload VS Code once
-  after initial configuration.
-- Generated plans, benchmarks, backups, and rollback information are retained
-  under `local-qwen35-setup`.
-
-## More information
-
-- [Adaptive setup and model selection](local-qwen35-setup/ADAPTIVE-SETUP.md)
-- [Validated setup report](local-qwen35-setup/SETUP_REPORT.md)
-- [Step-by-step procedure](local-qwen35-setup/PROCEDURE.md)
-- [Discoveries and failed paths](local-qwen35-setup/DISCOVERIES.md)
-- [Setup artifact index](local-qwen35-setup/README.md)
+- [Adaptive setup and model selection](docs/ADAPTIVE-SETUP.md)
+- [Step-by-step procedure](docs/PROCEDURE.md)
+- [Validated Qwen3.5 example](docs/VALIDATED-QWEN35.md)
+- [Measured setup report](docs/SETUP_REPORT.md)
+- [Discoveries and failed paths](docs/DISCOVERIES.md)

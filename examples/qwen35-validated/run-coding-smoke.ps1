@@ -4,8 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-$template = Join-Path $root 'coding-smoke-template'
+$template = Join-Path $PSScriptRoot 'coding-smoke-template'
 
 if (Test-Path -LiteralPath $Destination) {
     if (-not $KeepExisting) {

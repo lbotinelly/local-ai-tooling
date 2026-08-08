@@ -1,4 +1,4 @@
-# Reproducible procedure
+# Reproducing the validated Qwen3.5 run
 
 The scripts are Windows PowerShell/Python and assume the measured installation
 paths shown below. Change parameters if Ollama or its model store moves.
@@ -10,7 +10,7 @@ paths shown below. Change parameters if Ollama or its model store moves.
    ```
 
 2. Back up every config that may be changed. The exact originals and backups
-   from this run are in `backups/manifest.json`. SQLite databases must be backed
+   from this run are in `evidence/qwen35-24gb/backups/manifest.json`. SQLite databases must be backed
    up with their connection-aware Python utilities, not a live file copy.
 
 3. Start a controlled calibration server with no global context override:
@@ -29,8 +29,13 @@ paths shown below. Change parameters if Ollama or its model store moves.
 5. Create the context candidates, then benchmark 128–256 KiB:
 
    ```powershell
-   .\scripts\create-profiles.ps1
-   python .\scripts\benchmark_contexts.py
+   .\examples\qwen35-validated\create-profiles.ps1
+   python .\scripts\benchmark_contexts.py `
+       --candidate 131072=qwen35-tools:128k `
+       --candidate 163840=qwen35-tools:160k `
+       --candidate 196608=qwen35-tools:192k `
+       --candidate 229376=qwen35-tools:224k `
+       --candidate 262144=qwen35-tools:256k
    ```
 
 6. Create the retained aliases from the measured Modelfiles:
@@ -64,7 +69,7 @@ paths shown below. Change parameters if Ollama or its model store moves.
     SQLite backup and modifies only six extension fields:
 
     ```powershell
-    python .\scripts\configure-cline.py apply
+    python .\scripts\configure-cline.py apply --model qwen35-tools:daily --context 196608
     ```
 
     Reload the VS Code window once. Cline will use Ollama,
@@ -75,24 +80,25 @@ paths shown below. Change parameters if Ollama or its model store moves.
     prevent cloud fallback or an automatic default-model pull:
 
     ```powershell
-    Copy-Item .\scripts\codex-qwen35.ps1 "$env:APPDATA\npm\codex-qwen35.ps1"
+    Copy-Item .\examples\qwen35-validated\codex-qwen35.ps1 "$env:APPDATA\npm\codex-qwen35.ps1"
     codex-qwen35
     ```
 
 12. Run the disposable coding-agent smoke test outside existing repositories:
 
     ```powershell
-    .\scripts\run-coding-smoke.ps1 -Destination "$env:TEMP\local-qwen35-coding-smoke"
+    .\examples\qwen35-validated\run-coding-smoke.ps1 -Destination "$env:TEMP\local-qwen35-coding-smoke"
     ```
 
 13. Verify installed state or roll it back:
 
     ```powershell
-    .\scripts\verify.ps1
-    .\rollback.ps1                 # dry run
-    .\rollback.ps1 -Apply          # apply rollback, then restart Ollama/VS Code
+    .\scripts\verify.ps1 -ValidatedQwen35
+    .\examples\qwen35-validated\rollback.ps1                 # dry run
+    .\examples\qwen35-validated\rollback.ps1 -Apply          # apply rollback, then restart Ollama/VS Code
     ```
 
-For a clean reinstall, `scripts/install.ps1` packages the persistent setup. It
+For an exact historical reinstall, `examples/qwen35-validated/install.ps1`
+packages the persistent setup. It
 does not rerun the expensive benchmarks; the measured raw results are retained
-under `results/`.
+under `evidence/qwen35-24gb/results/`.

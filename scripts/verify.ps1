@@ -7,19 +7,35 @@ param(
     [string]$Endpoint = 'http://127.0.0.1:11434',
     [string]$ModelsPath = ([Environment]::GetEnvironmentVariable('OLLAMA_MODELS', 'User')),
     [switch]$SkipHarnessChecks,
-    [switch]$SkipEnvironmentCheck
+    [switch]$SkipEnvironmentCheck,
+    [switch]$ValidatedQwen35
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$baseModel = 'qwen3.5:9b-q4_K_M'
-$safeModel = 'qwen35-tools:safe'
-$dailyModel = 'qwen35-tools:daily'
-$maxModel = 'qwen35-tools:max'
-$dailyContext = 196608
-$codexProfileName = 'qwen35-local.config.toml'
-$codexLauncherName = 'codex-qwen35.ps1'
-if ($PlanPath) {
+$defaultPlan = Join-Path $root 'results\adaptive-plan.json'
+if (-not $PlanPath -and -not $ValidatedQwen35 -and (Test-Path -LiteralPath $defaultPlan)) {
+    $PlanPath = $defaultPlan
+}
+if (-not $PlanPath -and -not $ValidatedQwen35) {
+    throw 'No adaptive plan found. Run recommend_setup.py first, pass -PlanPath, or use -ValidatedQwen35 for the historical profile.'
+}
+$baseModel = $null
+$safeModel = $null
+$dailyModel = $null
+$maxModel = $null
+$dailyContext = 0
+$codexProfileName = $null
+$codexLauncherName = $null
+if ($ValidatedQwen35) {
+    $baseModel = 'qwen3.5:9b-q4_K_M'
+    $safeModel = 'qwen35-tools:safe'
+    $dailyModel = 'qwen35-tools:daily'
+    $maxModel = 'qwen35-tools:max'
+    $dailyContext = 196608
+    $codexProfileName = 'qwen35-local.config.toml'
+    $codexLauncherName = 'codex-qwen35.ps1'
+} else {
     $resolvedPlan = Resolve-Path -LiteralPath $PlanPath
     $plan = Get-Content -LiteralPath $resolvedPlan -Raw | ConvertFrom-Json
     $choice = $plan.lanes.$Lane
@@ -31,6 +47,11 @@ if ($PlanPath) {
     $dailyContext = [int]$choice.contexts.daily
     $codexProfileName = 'local-code.config.toml'
     $codexLauncherName = 'codex-local-code.ps1'
+}
+$measuredRoot = if ($ValidatedQwen35) {
+    Join-Path $root 'evidence\qwen35-24gb\results'
+} else {
+    Join-Path $root 'results'
 }
 
 $version = Invoke-RestMethod -Uri "$Endpoint/api/version" -TimeoutSec 5
@@ -144,8 +165,8 @@ if (-not $SkipEnvironmentCheck) {
     user_environment = $userEnvironment
     environment_check_skipped = [bool]$SkipEnvironmentCheck
     measured_results = @(
-        (Join-Path $root 'results\context-benchmarks.json'),
-        (Join-Path $root 'results\long-context-canary.json'),
-        (Join-Path $root 'results\tool-call-benchmarks.json')
+        (Join-Path $measuredRoot 'context-benchmarks.json'),
+        (Join-Path $measuredRoot 'long-context-canary.json'),
+        (Join-Path $measuredRoot 'tool-call-benchmarks.json')
     )
 } | ConvertTo-Json -Depth 8

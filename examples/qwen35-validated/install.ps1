@@ -6,7 +6,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$exampleRoot = $PSScriptRoot
+$repoRoot = Split-Path -Parent (Split-Path -Parent $exampleRoot)
 
 if (-not (Test-Path -LiteralPath $OllamaExe)) {
     throw "Ollama executable not found: $OllamaExe"
@@ -29,7 +30,7 @@ foreach ($entry in $userVariables.GetEnumerator()) {
 Remove-Item Env:OLLAMA_CONTEXT_LENGTH -ErrorAction SilentlyContinue
 [Environment]::SetEnvironmentVariable('OLLAMA_CONTEXT_LENGTH', $null, 'User')
 
-& python (Join-Path $PSScriptRoot 'configure-ollama-app.py') apply
+& python (Join-Path $repoRoot 'scripts\configure-ollama-app.py') apply
 if ($LASTEXITCODE -ne 0) { throw 'Ollama desktop configuration failed' }
 
 $env:OLLAMA_HOST = '127.0.0.1:11434'
@@ -37,7 +38,7 @@ if (-not $SkipModelPull) {
     & $OllamaExe pull 'qwen3.5:9b-q4_K_M'
     if ($LASTEXITCODE -ne 0) { throw 'Model pull failed' }
 }
-& (Join-Path $PSScriptRoot 'create-profiles.ps1')
+& (Join-Path $exampleRoot 'create-profiles.ps1')
 
 $codexDirectory = Join-Path $env:USERPROFILE '.codex'
 New-Item -ItemType Directory -Path $codexDirectory -Force | Out-Null
@@ -46,19 +47,19 @@ if (Test-Path -LiteralPath $codexProfile) {
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     Copy-Item -LiteralPath $codexProfile -Destination "$codexProfile.local-qwen35.$stamp.bak"
 }
-Copy-Item -LiteralPath (Join-Path $root 'harness\qwen35-local.config.toml') -Destination $codexProfile -Force
+Copy-Item -LiteralPath (Join-Path $exampleRoot 'harness\qwen35-local.config.toml') -Destination $codexProfile -Force
 
 $commandDirectory = Join-Path $env:APPDATA 'npm'
 New-Item -ItemType Directory -Path $commandDirectory -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'codex-qwen35.ps1') `
+Copy-Item -LiteralPath (Join-Path $exampleRoot 'codex-qwen35.ps1') `
     -Destination (Join-Path $commandDirectory 'codex-qwen35.ps1') -Force
 
 if (-not $SkipCline) {
-    & python (Join-Path $PSScriptRoot 'configure-cline.py') apply
+    & python (Join-Path $repoRoot 'scripts\configure-cline.py') apply --model qwen35-tools:daily --context 196608
     if ($LASTEXITCODE -ne 0) { throw 'Cline configuration failed' }
 }
 
-& (Join-Path $PSScriptRoot 'restart-ollama-app.ps1')
+& (Join-Path $repoRoot 'scripts\restart-ollama-app.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Ollama desktop restart verification failed' }
 
 Write-Output 'Installed. Reload the VS Code window before using Cline.'

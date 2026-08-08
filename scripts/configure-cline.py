@@ -147,9 +147,9 @@ def inspect(database: Path, settings: dict[str, Any]) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=("apply", "inspect", "rollback"))
-    parser.add_argument("--model", default="qwen35-tools:daily")
+    parser.add_argument("--model", default="local-code:daily")
     parser.add_argument("--base-url", default="http://127.0.0.1:11434")
-    parser.add_argument("--context", type=int, default=196608)
+    parser.add_argument("--context", type=int, default=65536)
     parser.add_argument("--initialize", action="store_true", help="Create the Cline state row after the extension is installed on a fresh profile")
     parser.add_argument("--database", type=Path, default=default_database())
     parser.add_argument(

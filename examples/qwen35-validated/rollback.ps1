@@ -3,8 +3,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = $PSScriptRoot
-$statePath = Join-Path $root 'results\initial-state.json'
+$exampleRoot = $PSScriptRoot
+$repoRoot = Split-Path -Parent (Split-Path -Parent $exampleRoot)
+$evidenceRoot = Join-Path $repoRoot 'evidence\qwen35-24gb'
+$statePath = Join-Path $evidenceRoot 'results\initial-state.json'
 
 if (-not (Test-Path -LiteralPath $statePath)) {
     throw "State snapshot is missing: $statePath"
@@ -15,7 +17,7 @@ $currentUser = [Environment]::GetEnvironmentVariables('User')
 $oldUser = $state.ollama_environment.user
 
 Write-Output 'Rollback will restore user-scoped OLLAMA_* variables from initial-state.json.'
-Write-Output 'It will also restore any backed-up harness files listed in backups/manifest.json.'
+Write-Output 'It will also restore any backed-up harness files listed in evidence/qwen35-24gb/backups/manifest.json.'
 Write-Output 'It will restore only the six Cline fields changed by this setup.'
 Write-Output 'It will restore only the two Ollama desktop database fields changed by this setup.'
 
@@ -24,9 +26,9 @@ if (-not $Apply) {
     exit 0
 }
 
-$lanState = Join-Path $root 'results\lan-network-state-before.json'
+$lanState = Join-Path $repoRoot 'results\lan-network-state-before.json'
 if (Test-Path -LiteralPath $lanState) {
-    & (Join-Path $root 'scripts\disable-lan-access.ps1') -SkipRestart
+    & (Join-Path $repoRoot 'scripts\disable-lan-access.ps1') -SkipRestart
     if ($LASTEXITCODE -ne 0) { throw 'LAN-access rollback failed' }
 }
 
@@ -39,7 +41,7 @@ foreach ($entry in $oldUser.GetEnumerator()) {
     [Environment]::SetEnvironmentVariable([string]$entry.Key, [string]$entry.Value, 'User')
 }
 
-$manifestPath = Join-Path $root 'backups\manifest.json'
+$manifestPath = Join-Path $evidenceRoot 'backups\manifest.json'
 if (Test-Path -LiteralPath $manifestPath) {
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     foreach ($item in $manifest.files) {
@@ -56,15 +58,15 @@ if (Test-Path -LiteralPath $manifestPath) {
     }
 }
 
-$clineSnapshot = Join-Path $root 'results\cline-state-before.json'
+$clineSnapshot = Join-Path $evidenceRoot 'results\cline-state-before.json'
 if (Test-Path -LiteralPath $clineSnapshot) {
-    & python (Join-Path $root 'scripts\configure-cline.py') rollback --snapshot $clineSnapshot
+    & python (Join-Path $repoRoot 'scripts\configure-cline.py') rollback --snapshot $clineSnapshot
     if ($LASTEXITCODE -ne 0) { throw 'Cline field rollback failed' }
 }
 
-$ollamaAppSnapshot = Join-Path $root 'results\ollama-app-state-before.json'
+$ollamaAppSnapshot = Join-Path $evidenceRoot 'results\ollama-app-state-before.json'
 if (Test-Path -LiteralPath $ollamaAppSnapshot) {
-    & python (Join-Path $root 'scripts\configure-ollama-app.py') rollback --snapshot $ollamaAppSnapshot
+    & python (Join-Path $repoRoot 'scripts\configure-ollama-app.py') rollback --snapshot $ollamaAppSnapshot
     if ($LASTEXITCODE -ne 0) { throw 'Ollama desktop field rollback failed' }
 }
 

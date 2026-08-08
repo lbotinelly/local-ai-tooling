@@ -50,7 +50,8 @@ Windows `AdapterRAM` field—established the card's actual 24 GiB.
 | Cline local provider fields | Absent | Ollama/daily/localhost/196,608 | Six merged VS Code state fields | Field-level snapshot restore |
 | Codex cloud default | `gpt-5.6-sol` | Unchanged | New `codex-qwen35` command only | Remove created launcher/profile |
 
-Timestamped JSON/TOML/editor backups are listed in `backups/manifest.json`.
+Timestamped JSON/TOML/editor backups are listed in
+`evidence/qwen35-24gb/backups/manifest.json`.
 The database backups are
 `state.vscdb.local-qwen35.20260807-173306.bak` and
 `db.sqlite.local-qwen35.20260807-173842.bak`; rollback deliberately restores
@@ -143,13 +144,12 @@ only `calculator.py`, reran tests, and finished 2/2 passing. `ollama ps` reporte
 ## Verification and rollback
 
 ```powershell
-cd local-qwen35-setup
-.\scripts\verify.ps1          # API, generation, 192 KiB, GPU and native tool call
-.\rollback.ps1                 # preview
-.\rollback.ps1 -Apply          # restore, then restart Ollama and VS Code
+.\scripts\verify.ps1 -ValidatedQwen35  # API, generation, 192 KiB, GPU and native tool call
+.\examples\qwen35-validated\rollback.ps1                 # preview
+.\examples\qwen35-validated\rollback.ps1 -Apply          # restore, then restart Ollama and VS Code
 ```
 
-All raw evidence is under `results/`; exact backups are listed in
-`backups/manifest.json`. Database rollback is field-level to avoid overwriting
+All raw evidence is under `evidence/qwen35-24gb/results/`; exact backups are
+listed in `evidence/qwen35-24gb/backups/manifest.json`. Database rollback is field-level to avoid overwriting
 unrelated live Cline/Ollama history. The complete procedure and failed-path
 discoveries are preserved in `PROCEDURE.md` and `DISCOVERIES.md`.

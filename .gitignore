@@ -1,0 +1,11 @@
+debug.log
+**/__pycache__/
+*.pyc
+
+generated/*
+!generated/.gitignore
+!generated/README.md
+
+results/*
+!results/.gitignore
+!results/README.md

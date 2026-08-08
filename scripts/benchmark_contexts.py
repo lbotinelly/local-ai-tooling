@@ -22,13 +22,7 @@ ENDPOINT = "http://127.0.0.1:11434"
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 SERVER_LOG = RESULTS / "server" / "ollama-serve.stderr.log"
-CANDIDATES = [
-    (131072, "qwen35-tools:128k"),
-    (163840, "qwen35-tools:160k"),
-    (196608, "qwen35-tools:192k"),
-    (229376, "qwen35-tools:224k"),
-    (262144, "qwen35-tools:256k"),
-]
+DEFAULT_PLAN = RESULTS / "adaptive-plan.json"
 
 
 class MEMORYSTATUSEX(ctypes.Structure):
@@ -147,7 +141,13 @@ def main() -> int:
     parser.add_argument("--candidate", action="append", type=parse_candidate)
     args = parser.parse_args()
     ENDPOINT, SERVER_LOG = args.endpoint.rstrip("/"), args.server_log
-    candidates = args.candidate or (candidates_from_plan(args.plan, args.lane) if args.plan else CANDIDATES)
+    plan_path = args.plan or (DEFAULT_PLAN if DEFAULT_PLAN.is_file() else None)
+    if args.candidate:
+        candidates = args.candidate
+    elif plan_path:
+        candidates = candidates_from_plan(plan_path, args.lane)
+    else:
+        parser.error("provide --plan or at least one --candidate CONTEXT=MODEL")
     RESULTS.mkdir(parents=True, exist_ok=True)
     all_results: list[CandidateResult] = []
     previous_model: str | None = None
