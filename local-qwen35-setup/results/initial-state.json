@@ -1,0 +1,55 @@
+{
+  "captured_at": "2026-08-07T17:11:04.6704816-04:00",
+  "os": {
+    "caption": "Microsoft Windows 11 Pro",
+    "version": "10.0.26200",
+    "build": "26200",
+    "architecture": "64-bit"
+  },
+  "cpu": {
+    "name": "12th Gen Intel(R) Core(TM) i7-12700KF",
+    "cores": 12,
+    "logical_processors": 20
+  },
+  "memory": {
+    "total_bytes": 68523835392,
+    "available_kib": 35971676
+  },
+  "gpus": [
+    {
+      "name": "DisplayLink USB Device",
+      "advertised_adapter_ram": null,
+      "driver_version": "11.5.6380.0",
+      "driver_date": "2024-12-17T19:00:00-05:00",
+      "pnp_device_id": "USB\\VID_17E9&PID_4301&MI_00\\6&10391E8C&0&0000"
+    },
+    {
+      "name": "AMD Radeon RX 7900 XTX",
+      "advertised_adapter_ram": 4293918720,
+      "driver_version": "32.0.31021.5001",
+      "driver_date": "2026-06-27T20:00:00-04:00",
+      "pnp_device_id": "PCI\\VEN_1002&DEV_744C&SUBSYS_E4711DA2&REV_C8\\6&112BAB9E&0&00000008"
+    },
+    {
+      "name": "DisplayLink USB Device",
+      "advertised_adapter_ram": null,
+      "driver_version": "11.5.6380.0",
+      "driver_date": "2024-12-17T19:00:00-05:00",
+      "pnp_device_id": "USB\\VID_17E9&PID_4301&MI_01\\6&10391E8C&0&0001"
+    }
+  ],
+  "ollama_environment": {
+    "process": {
+      "OLLAMA_HOST": "0.0.0.0:11434",
+      "OLLAMA_LLM": "rocm"
+    },
+    "user": {
+      "OLLAMA_HOST": "0.0.0.0:11434"
+    },
+    "machine": {
+      "OLLAMA_LLM": "rocm"
+    }
+  },
+  "preexisting_loaded_models": [],
+  "ollama_api_before": "unavailable"
+}

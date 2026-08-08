@@ -1,0 +1,8 @@
+{
+  "captured_at": "2026-08-07T17:38:42.303911-04:00",
+  "database": "C:\\Users\\onose\\AppData\\Local\\Ollama\\db.sqlite",
+  "fields": {
+    "expose": 1,
+    "context_length": 262144
+  }
+}

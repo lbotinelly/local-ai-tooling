@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "updated": "2026-08-07",
+  "policy": {
+    "minimum_free_vram_gib": 1.0,
+    "coding_context_floor": 65536,
+    "note": "Static estimates nominate candidates only. Measured Ollama residency and canary tests decide promotion."
+  },
+  "sources": [
+    {"name": "Ollama context length", "url": "https://docs.ollama.com/context-length"},
+    {"name": "Ollama FAQ / KV cache", "url": "https://docs.ollama.com/faq"},
+    {"name": "Qwen3.5 tags", "url": "https://ollama.com/library/qwen3.5/tags"},
+    {"name": "Qwen3-Coder tags", "url": "https://ollama.com/library/qwen3-coder/tags"},
+    {"name": "Qwen3-Coder announcement", "url": "https://qwenlm.github.io/blog/qwen3-coder/"},
+    {"name": "Devstral Small 2 tags", "url": "https://ollama.com/library/devstral-small-2/tags"},
+    {"name": "gpt-oss tags", "url": "https://ollama.com/library/gpt-oss/tags"}
+  ],
+  "models": [
+    {
+      "id": "qwen35-2b-q4",
+      "ollama_tag": "qwen3.5:2b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 1.9,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 4,
+      "contexts": {"safe": 32768, "daily": 65536, "max": 98304},
+      "scores": {"balanced": 35, "long_context": 36, "coding_quality": 22, "fast": 98}
+    },
+    {
+      "id": "qwen35-4b-q4",
+      "ollama_tag": "qwen3.5:4b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 3.4,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 6,
+      "contexts": {"safe": 49152, "daily": 65536, "max": 131072},
+      "scores": {"balanced": 50, "long_context": 50, "coding_quality": 38, "fast": 91}
+    },
+    {
+      "id": "qwen35-9b-q4",
+      "ollama_tag": "qwen3.5:9b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 6.6,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 8,
+      "profiles": [
+        {"min_vram_gib": 8, "safe": 32768, "daily": 49152, "max": 65536},
+        {"min_vram_gib": 12, "safe": 65536, "daily": 98304, "max": 131072},
+        {"min_vram_gib": 16, "safe": 98304, "daily": 131072, "max": 163840},
+        {"min_vram_gib": 20, "safe": 131072, "daily": 196608, "max": 262144}
+      ],
+      "scores": {"balanced": 72, "long_context": 76, "coding_quality": 62, "fast": 80},
+      "validation": {"host_vram_gib": 24, "safe": 131072, "daily": 196608, "max": 262144, "status": "passed"}
+    },
+    {
+      "id": "qwen35-9b-q8",
+      "ollama_tag": "qwen3.5:9b-q8_0",
+      "family": "qwen3.5",
+      "weight_gib": 11.0,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 16,
+      "contexts": {"safe": 65536, "daily": 98304, "max": 131072},
+      "scores": {"balanced": 78, "long_context": 64, "coding_quality": 70, "fast": 58}
+    },
+    {
+      "id": "gpt-oss-20b",
+      "ollama_tag": "gpt-oss:20b",
+      "family": "gpt-oss",
+      "weight_gib": 14.0,
+      "native_context": 131072,
+      "capabilities": ["tools", "thinking"],
+      "min_vram_gib": 18,
+      "contexts": {"safe": 32768, "daily": 65536, "max": 98304},
+      "scores": {"balanced": 73, "long_context": 57, "coding_quality": 74, "fast": 48}
+    },
+    {
+      "id": "devstral-small2-q4",
+      "ollama_tag": "devstral-small-2:24b-instruct-2512-q4_K_M",
+      "family": "devstral",
+      "weight_gib": 15.0,
+      "native_context": 393216,
+      "capabilities": ["tools", "vision"],
+      "min_vram_gib": 20,
+      "contexts": {"safe": 32768, "daily": 65536, "max": 98304},
+      "scores": {"balanced": 77, "long_context": 72, "coding_quality": 88, "fast": 43}
+    },
+    {
+      "id": "qwen35-27b-q4",
+      "ollama_tag": "qwen3.5:27b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 17.0,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 24,
+      "contexts": {"safe": 32768, "daily": 65536, "max": 98304},
+      "scores": {"balanced": 90, "long_context": 79, "coding_quality": 85, "fast": 34}
+    },
+    {
+      "id": "qwen3-coder-30b-q4",
+      "ollama_tag": "qwen3-coder:30b-a3b-q4_K_M",
+      "family": "qwen3-coder",
+      "weight_gib": 19.0,
+      "native_context": 262144,
+      "capabilities": ["tools"],
+      "min_vram_gib": 24,
+      "contexts": {"safe": 32768, "daily": 65536, "max": 98304},
+      "scores": {"balanced": 84, "long_context": 75, "coding_quality": 96, "fast": 38}
+    },
+    {
+      "id": "qwen35-35b-a3b-q4",
+      "ollama_tag": "qwen3.5:35b-a3b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 24.0,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 32,
+      "contexts": {"safe": 65536, "daily": 98304, "max": 131072},
+      "scores": {"balanced": 96, "long_context": 91, "coding_quality": 94, "fast": 32}
+    },
+    {
+      "id": "qwen3-coder-30b-q8",
+      "ollama_tag": "qwen3-coder:30b-a3b-q8_0",
+      "family": "qwen3-coder",
+      "weight_gib": 32.0,
+      "native_context": 262144,
+      "capabilities": ["tools"],
+      "min_vram_gib": 40,
+      "contexts": {"safe": 65536, "daily": 131072, "max": 196608},
+      "scores": {"balanced": 94, "long_context": 90, "coding_quality": 99, "fast": 24}
+    },
+    {
+      "id": "qwen35-35b-a3b-q8",
+      "ollama_tag": "qwen3.5:35b-a3b-q8_0",
+      "family": "qwen3.5",
+      "weight_gib": 39.0,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 48,
+      "contexts": {"safe": 65536, "daily": 131072, "max": 196608},
+      "scores": {"balanced": 100, "long_context": 99, "coding_quality": 98, "fast": 20}
+    },
+    {
+      "id": "gpt-oss-120b",
+      "ollama_tag": "gpt-oss:120b",
+      "family": "gpt-oss",
+      "weight_gib": 65.0,
+      "native_context": 131072,
+      "capabilities": ["tools", "thinking"],
+      "min_vram_gib": 80,
+      "contexts": {"safe": 65536, "daily": 98304, "max": 131072},
+      "scores": {"balanced": 104, "long_context": 88, "coding_quality": 102, "fast": 12}
+    },
+    {
+      "id": "qwen35-122b-a10b-q4",
+      "ollama_tag": "qwen3.5:122b-a10b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 81.0,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 96,
+      "contexts": {"safe": 65536, "daily": 131072, "max": 196608},
+      "scores": {"balanced": 110, "long_context": 110, "coding_quality": 106, "fast": 9}
+    }
+  ]
+}

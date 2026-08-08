@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-08-07T17:52:14-04:00",
+  "status": "PASS",
+  "harness": "Codex CLI 0.146.0 via codex-qwen35",
+  "model": "qwen35-tools:daily",
+  "provider": "ollama",
+  "repository": "C:\\Users\\onose\\AppData\\Local\\Temp\\local-qwen35-coding-smoke-20260807-1750",
+  "baseline": {"tests": 2, "passed": 1, "failed": 1},
+  "final": {"tests": 2, "passed": 2, "failed": 0},
+  "production_change": "Replaced a zero-divisor return with ValueError(\"count must not be zero\").",
+  "tests_modified": false,
+  "model_reported_tokens_used": 108167,
+  "reported_context": 196608,
+  "fully_gpu_resident": true
+}

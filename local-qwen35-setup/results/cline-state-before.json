@@ -1,0 +1,30 @@
+{
+  "captured_at": "2026-08-07T17:33:06.837953-04:00",
+  "extension_key": "saoudrizwan.claude-dev",
+  "fields": {
+    "planModeApiProvider": {
+      "present": false,
+      "value": null
+    },
+    "actModeApiProvider": {
+      "present": false,
+      "value": null
+    },
+    "planModeOllamaModelId": {
+      "present": false,
+      "value": null
+    },
+    "actModeOllamaModelId": {
+      "present": false,
+      "value": null
+    },
+    "ollamaBaseUrl": {
+      "present": false,
+      "value": null
+    },
+    "ollamaApiOptionsCtxNum": {
+      "present": false,
+      "value": null
+    }
+  }
+}

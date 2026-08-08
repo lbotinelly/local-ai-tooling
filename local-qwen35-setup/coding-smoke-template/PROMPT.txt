@@ -1,0 +1,1 @@
+Work autonomously in this disposable repository. Inspect the files, run the tests, diagnose the failure, make the smallest correct code change, rerun the tests, and summarize what you changed. Do not weaken or edit the tests.

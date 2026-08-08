@@ -1,0 +1,9 @@
+# Named Codex profile for the measured local Ollama daily alias.
+# Codex 0.146 requires explicit --oss transport in addition to this layer.
+# Reliable entry point: codex-qwen35
+model = "qwen35-tools:daily"
+model_provider = "ollama"
+oss_provider = "ollama"
+model_context_window = 196608
+model_auto_compact_token_limit = 163840
+model_auto_compact_token_limit_scope = "total"

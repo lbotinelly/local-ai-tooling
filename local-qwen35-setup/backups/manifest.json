@@ -1,0 +1,45 @@
+{
+  "captured_at": "2026-08-07T17:11:06-04:00",
+  "files": [
+    {
+      "original": "C:\\Users\\onose\\AppData\\Local\\Ollama\\config.json",
+      "backup": "C:\\Users\\onose\\AppData\\Local\\Ollama\\config.json.local-qwen35.20260807-171106.bak"
+    },
+    {
+      "original": "C:\\Users\\onose\\.ollama\\config.json",
+      "backup": "C:\\Users\\onose\\.ollama\\config.json.local-qwen35.20260807-171106.bak"
+    },
+    {
+      "original": "C:\\Users\\onose\\.ollama\\server.json",
+      "backup": "C:\\Users\\onose\\.ollama\\server.json.local-qwen35.20260807-171106.bak"
+    },
+    {
+      "original": "C:\\Users\\onose\\.codex\\config.toml",
+      "backup": "C:\\Users\\onose\\.codex\\config.toml.local-qwen35.20260807-171106.bak"
+    },
+    {
+      "original": "C:\\Users\\onose\\AppData\\Roaming\\Code\\User\\settings.json",
+      "backup": "C:\\Users\\onose\\AppData\\Roaming\\Code\\User\\settings.json.local-qwen35.20260807-171106.bak"
+    },
+    {
+      "original": "C:\\Users\\onose\\AppData\\Roaming\\Antigravity\\User\\settings.json",
+      "backup": "C:\\Users\\onose\\AppData\\Roaming\\Antigravity\\User\\settings.json.local-qwen35.20260807-171106.bak"
+    }
+  ],
+  "database_backups": [
+    {
+      "original": "C:\\Users\\onose\\AppData\\Roaming\\Code\\User\\globalStorage\\state.vscdb",
+      "backup": "C:\\Users\\onose\\AppData\\Roaming\\Code\\User\\globalStorage\\state.vscdb.local-qwen35.20260807-173306.bak",
+      "rollback": "Field-level restore via results/cline-state-before.json"
+    },
+    {
+      "original": "C:\\Users\\onose\\AppData\\Local\\Ollama\\db.sqlite",
+      "backup": "C:\\Users\\onose\\AppData\\Local\\Ollama\\db.sqlite.local-qwen35.20260807-173842.bak",
+      "rollback": "Field-level restore via results/ollama-app-state-before.json"
+    }
+  ],
+  "created_files": [
+    "C:\\Users\\onose\\.codex\\qwen35-local.config.toml",
+    "C:\\Users\\onose\\AppData\\Roaming\\npm\\codex-qwen35.ps1"
+  ]
+}

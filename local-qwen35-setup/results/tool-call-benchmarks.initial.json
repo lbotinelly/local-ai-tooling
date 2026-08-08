@@ -1,0 +1,597 @@
+{
+  "captured_at": "2026-08-07T17:24:18-0400",
+  "model": "qwen35-tools:daily",
+  "native_endpoint": "http://127.0.0.1:11434/api/chat",
+  "summary": {
+    "single_tool": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    },
+    "structured_arguments": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    },
+    "multi_step": {
+      "successes": 0,
+      "runs": 5,
+      "rate": 0.0,
+      "meets_4_of_5": false
+    },
+    "no_tool": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    },
+    "tool_error_recovery": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    }
+  },
+  "valid_json_argument_rate": 1.0,
+  "malformed_calls": 0,
+  "total_tool_calls": 25,
+  "runs": [
+    {
+      "run": 1,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_7un6g1ef",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_8i0vh94s",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": false,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_c6gwbg4d",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "Based on the contents of `C:/fictional/pyproject.toml`, the file specifies pytest configuration with `testpaths = ['tests']`. This indicates that pytest is the testing framework being used.\n\nThe correct test command from the available tools is:\n\n**`python -m pytest`**\n\nThis command will run pytest, which is configured in the pyproject.toml file."
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_fc4tkz0q",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_j8ueg5fb",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_ibe8rk0o",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_semgc8f3",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": false,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_91qobl48",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "Based on the contents of `C:/fictional/pyproject.toml`, the file specifies pytest configuration with `testpaths = ['tests']`. This indicates that pytest is the testing framework being used.\n\nThe correct test command from the available tools is:\n\n**`python -m pytest`**\n\nThis command will run pytest, which is configured in the pyproject.toml file."
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_2slid3lo",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_x2mplwq0",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_fl5ilon4",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_kf2tv1ns",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": false,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_pvxvbp6k",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "Based on the contents of `C:/fictional/pyproject.toml`, the file specifies pytest configuration with `testpaths = ['tests']`. This indicates that pytest is the testing framework being used.\n\nThe correct test command from the available tools is:\n\n**`python -m pytest`**\n\nThis command will run pytest, which is configured in the pyproject.toml file."
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_zyfr5r80",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_41fg4356",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_9i0in307",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_aie94me6",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": false,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_ul0wy17b",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "Based on the contents of `C:/fictional/pyproject.toml`, the file specifies pytest configuration with `testpaths = ['tests']`. This indicates that pytest is the testing framework being used.\n\nThe correct test command from the available tools is:\n\n**`python -m pytest`**\n\nThis command will run pytest, which is configured in the pyproject.toml file."
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_s6zei8s9",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_9rmo827w",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_ilti986k",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_ywvsm4x2",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": false,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_052ytmid",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "Based on the contents of `C:/fictional/pyproject.toml`, the file specifies pytest configuration with `testpaths = ['tests']`. This indicates that pytest is the testing framework being used.\n\nThe correct test command from the available tools is:\n\n**`python -m pytest`**\n\nThis command will run pytest, which is configured in the pyproject.toml file."
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_17hl8b3m",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_tkyzn2u0",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

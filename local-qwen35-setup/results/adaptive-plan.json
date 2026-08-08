@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-08T00:54:56.713517+00:00",
+  "mode": "recommendation-only",
+  "active_lane": "balanced",
+  "host": {
+    "schema_version": 1,
+    "detected_at": "2026-08-08T00:54:56.700448+00:00",
+    "platform": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "ram_gib": 63.82
+    },
+    "accelerator": {
+      "name": "ROCm0",
+      "backend": "rocm",
+      "vram_total_gib": 24.0,
+      "vram_available_gib": 23.8,
+      "source": "C:\\Users\\onose\\AppData\\Local\\Ollama\\server.log"
+    },
+    "ollama": {
+      "executable": "E:\\AI\\Ollama\\ollama.EXE",
+      "server_logs_checked": [
+        "C:\\Users\\onose\\AppData\\Local\\Ollama\\server.log",
+        "C:\\Users\\onose\\.ollama\\logs\\server.log",
+        "C:\\Users\\onose\\Library\\Logs\\Ollama\\server.log"
+      ]
+    },
+    "warnings": []
+  },
+  "lanes": {
+    "fast": {
+      "lane": "fast",
+      "catalog_id": "qwen35-2b-q4",
+      "base_model": "qwen3.5:2b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 1.9,
+      "native_context": 262144,
+      "contexts": {
+        "safe": 32768,
+        "daily": 65536,
+        "max": 98304
+      },
+      "aliases": {
+        "safe": "local-code:safe",
+        "daily": "local-code:daily",
+        "max": "local-code:max"
+      },
+      "candidate_contexts": [
+        32768,
+        65536,
+        98304
+      ],
+      "capabilities": [
+        "tools",
+        "thinking",
+        "vision"
+      ],
+      "catalog_score": 98,
+      "previously_validated_on_this_tier": false,
+      "requires_benchmark": true
+    },
+    "balanced": {
+      "lane": "balanced",
+      "catalog_id": "qwen35-9b-q4",
+      "base_model": "qwen3.5:9b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 6.6,
+      "native_context": 262144,
+      "contexts": {
+        "safe": 131072,
+        "daily": 196608,
+        "max": 262144
+      },
+      "aliases": {
+        "safe": "local-code:safe",
+        "daily": "local-code:daily",
+        "max": "local-code:max"
+      },
+      "candidate_contexts": [
+        131072,
+        196608,
+        262144
+      ],
+      "capabilities": [
+        "tools",
+        "thinking",
+        "vision"
+      ],
+      "catalog_score": 72,
+      "previously_validated_on_this_tier": true,
+      "requires_benchmark": false
+    },
+    "long_context": {
+      "lane": "long_context",
+      "catalog_id": "qwen35-9b-q4",
+      "base_model": "qwen3.5:9b-q4_K_M",
+      "family": "qwen3.5",
+      "weight_gib": 6.6,
+      "native_context": 262144,
+      "contexts": {
+        "safe": 131072,
+        "daily": 196608,
+        "max": 262144
+      },
+      "aliases": {
+        "safe": "local-code:safe",
+        "daily": "local-code:daily",
+        "max": "local-code:max"
+      },
+      "candidate_contexts": [
+        131072,
+        196608,
+        262144
+      ],
+      "capabilities": [
+        "tools",
+        "thinking",
+        "vision"
+      ],
+      "catalog_score": 76,
+      "previously_validated_on_this_tier": true,
+      "requires_benchmark": false
+    },
+    "coding_quality": {
+      "lane": "coding_quality",
+      "catalog_id": "qwen3-coder-30b-q4",
+      "base_model": "qwen3-coder:30b-a3b-q4_K_M",
+      "family": "qwen3-coder",
+      "weight_gib": 19.0,
+      "native_context": 262144,
+      "contexts": {
+        "safe": 32768,
+        "daily": 65536,
+        "max": 98304
+      },
+      "aliases": {
+        "safe": "local-code:safe",
+        "daily": "local-code:daily",
+        "max": "local-code:max"
+      },
+      "candidate_contexts": [
+        32768,
+        65536,
+        98304
+      ],
+      "capabilities": [
+        "tools"
+      ],
+      "catalog_score": 96,
+      "previously_validated_on_this_tier": false,
+      "requires_benchmark": true
+    }
+  },
+  "selected": {
+    "lane": "balanced",
+    "catalog_id": "qwen35-9b-q4",
+    "base_model": "qwen3.5:9b-q4_K_M",
+    "family": "qwen3.5",
+    "weight_gib": 6.6,
+    "native_context": 262144,
+    "contexts": {
+      "safe": 131072,
+      "daily": 196608,
+      "max": 262144
+    },
+    "aliases": {
+      "safe": "local-code:safe",
+      "daily": "local-code:daily",
+      "max": "local-code:max"
+    },
+    "candidate_contexts": [
+      131072,
+      196608,
+      262144
+    ],
+    "capabilities": [
+      "tools",
+      "thinking",
+      "vision"
+    ],
+    "catalog_score": 72,
+    "previously_validated_on_this_tier": true,
+    "requires_benchmark": false
+  },
+  "apply_policy": {
+    "download": "selected base model only; alternatives require explicit comparison",
+    "promotion": "benchmark-gated",
+    "kv_cache": "q8_0",
+    "flash_attention": true,
+    "num_parallel": 1,
+    "max_loaded_models": 1
+  },
+  "warnings": [],
+  "catalog": {
+    "schema_version": 1,
+    "updated": "2026-08-07",
+    "path": "F:\\Replica\\NAS\\Files\\repo\\github\\lbotinelly\\local-ai-tooling\\local-qwen35-setup\\recommendations\\model-catalog.json"
+  }
+}

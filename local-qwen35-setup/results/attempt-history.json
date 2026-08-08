@@ -1,0 +1,42 @@
+{
+  "purpose": "Preserve calibration failures and the discovery each produced.",
+  "long_context_canary": [
+    {
+      "attempt": 1,
+      "document_lines": 3300,
+      "raw_prompt_tokens": 231900,
+      "effective_prompt_tokens": 98306,
+      "passed": false,
+      "discovery": "Ollama context shifting truncated the over-limit prompt; only the final needle survived."
+    },
+    {
+      "attempt": 2,
+      "document_lines": 4290,
+      "raw_prompt_tokens": 301445,
+      "effective_prompt_tokens": 98306,
+      "passed": false,
+      "discovery": "A still larger prompt repeated the same half-context retention behavior and hallucinated edge needles."
+    },
+    {
+      "attempt": 3,
+      "document_lines": 1820,
+      "prompt_tokens": 128225,
+      "passed": true,
+      "discovery": "A bounded prompt at 65.22% of the 196608-token profile retrieved all three needles exactly without truncation."
+    }
+  ],
+  "tool_call_benchmark": [
+    {
+      "attempt": 1,
+      "result_file": "tool-call-benchmarks.initial.json",
+      "passed": false,
+      "discovery": "The ambiguous multi-step prompt allowed a legitimate prose answer, so it did not test mandatory tool selection."
+    },
+    {
+      "attempt": 2,
+      "result_file": "tool-call-benchmarks.json",
+      "passed": true,
+      "discovery": "An explicit must-call instruction produced 5/5 correct multi-step calls; every other tool case also passed 5/5."
+    }
+  ]
+}

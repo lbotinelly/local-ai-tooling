@@ -1,0 +1,132 @@
+{
+  "captured_at": "2026-08-07T17:15:17-0400",
+  "endpoint": "http://127.0.0.1:11434",
+  "kv_cache_type": "q8_0",
+  "results": [
+    {
+      "candidate_context": 131072,
+      "model": "qwen35-tools:128k",
+      "passed": true,
+      "reported_context": 131072,
+      "size_bytes": 9001018326,
+      "size_vram_bytes": 9001018326,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 36670246912,
+        "used_bytes": 31853588480
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34840969216,
+        "used_bytes": 33682866176
+      },
+      "load_duration_seconds": 6.094,
+      "prompt_eval_rate": 350.17,
+      "generation_rate": 106.248,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    },
+    {
+      "candidate_context": 163840,
+      "model": "qwen35-tools:160k",
+      "passed": true,
+      "reported_context": 163840,
+      "size_bytes": 9839879126,
+      "size_vram_bytes": 9839879126,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34838192128,
+        "used_bytes": 33685643264
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34628550656,
+        "used_bytes": 33895284736
+      },
+      "load_duration_seconds": 6.453,
+      "prompt_eval_rate": 337.585,
+      "generation_rate": 106.076,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    },
+    {
+      "candidate_context": 196608,
+      "model": "qwen35-tools:192k",
+      "passed": true,
+      "reported_context": 196608,
+      "size_bytes": 10678739926,
+      "size_vram_bytes": 10678739926,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34622455808,
+        "used_bytes": 33901379584
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34547621888,
+        "used_bytes": 33976213504
+      },
+      "load_duration_seconds": 6.516,
+      "prompt_eval_rate": 320.009,
+      "generation_rate": 106.158,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    },
+    {
+      "candidate_context": 229376,
+      "model": "qwen35-tools:224k",
+      "passed": true,
+      "reported_context": 229376,
+      "size_bytes": 11517600726,
+      "size_vram_bytes": 11517600726,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34547564544,
+        "used_bytes": 33976270848
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34393866240,
+        "used_bytes": 34129969152
+      },
+      "load_duration_seconds": 6.453,
+      "prompt_eval_rate": 339.145,
+      "generation_rate": 106.191,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    },
+    {
+      "candidate_context": 262144,
+      "model": "qwen35-tools:256k",
+      "passed": true,
+      "reported_context": 262144,
+      "size_bytes": 12356461526,
+      "size_vram_bytes": 12356461526,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34393808896,
+        "used_bytes": 34130026496
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 34239492096,
+        "used_bytes": 34284343296
+      },
+      "load_duration_seconds": 6.688,
+      "prompt_eval_rate": 340.005,
+      "generation_rate": 104.52,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "purpose": "Inventory facts discovered after the initial offline API snapshot; setup-created names are separated from unchanged models.",
+  "ollama": {
+    "version": "0.32.5",
+    "installation": "Windows native desktop app",
+    "install_directory": "E:\\AI\\Ollama",
+    "model_store": "E:\\AI\\Models",
+    "model_store_initial_size_gib": 152.6,
+    "drive_free_bytes_after_setup": 242220412928,
+    "backend": "ROCm gfx1100 / rocm_v7_1",
+    "endpoint_after_correction": "http://127.0.0.1:11434"
+  },
+  "diagnostics": {
+    "available": ["clinfo", "vulkaninfo"],
+    "not_available": ["amd-smi", "rocm-smi", "rocminfo"]
+  },
+  "development_environments": {
+    "vscode": "1.132.0",
+    "antigravity": "2.1.4",
+    "codex_cli": "0.146.0",
+    "cline_extension": "saoudrizwan.claude-dev@4.1.6",
+    "openai_vscode_extension": "openai.chatgpt@26.803.41515",
+    "continue": "configuration directory present; extension not installed",
+    "roo_code": "not detected",
+    "opencode": "not detected"
+  },
+  "unchanged_model_names": [
+    "all-minilm:latest",
+    "aya:latest",
+    "bge-m3:latest",
+    "deepseek-r1:8b",
+    "dolphin-llama3:8b",
+    "gemma3:12b",
+    "gemma3:1b",
+    "glm-ocr:latest",
+    "granite3.2-vision:latest",
+    "granite3.3:8b",
+    "granite4:latest",
+    "hf.co/mradermacher/X-ALMA-13B-Group2-GGUF:Q6_K",
+    "hf.co/mradermacher/X-ALMA-13B-Group4-GGUF:Q6_K",
+    "hf.co/mradermacher/X-ALMA-13B-Group6-GGUF:Q6_K",
+    "llama3.1:8b",
+    "llama3.2:latest",
+    "magistral:24b",
+    "mxbai-embed-large:latest",
+    "nomic-embed-text:latest",
+    "openbmb/minicpm-v4.5:8b",
+    "qwen2.5vl:latest",
+    "qwen3-embedding:8b",
+    "qwen3:32b",
+    "qwen3:8b",
+    "qwen3.5:35b-a3b",
+    "qwen3.5:9b",
+    "tinyllama:latest"
+  ],
+  "setup_created_model_names": [
+    "qwen3.5:9b-q4_K_M",
+    "qwen35-tools:64k",
+    "qwen35-tools:96k",
+    "qwen35-tools:128k",
+    "qwen35-tools:160k",
+    "qwen35-tools:192k",
+    "qwen35-tools:224k",
+    "qwen35-tools:256k",
+    "qwen35-tools:safe",
+    "qwen35-tools:daily",
+    "qwen35-tools:max"
+  ],
+  "loaded_before_testing": [],
+  "note": "The exact Q4_K_M tag reused an already-present Qwen 3.5 9B weight blob; aliases share blobs."
+}

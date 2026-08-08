@@ -1,0 +1,21 @@
+{
+  "captured_at": "2026-08-07T17:52:30-04:00",
+  "ollama_version": "0.32.5",
+  "listener": "127.0.0.1:11434",
+  "backend": "ROCm gfx1100",
+  "gpu": "AMD Radeon RX 7900 XTX",
+  "gpu_vram_gib": 24.0,
+  "flash_attention": true,
+  "kv_cache_type": "q8_0",
+  "num_parallel": 1,
+  "max_loaded_models": 1,
+  "cloud_disabled": true,
+  "desktop_default_context": 32768,
+  "loaded_alias": "qwen35-tools:daily",
+  "loaded_alias_context": 196608,
+  "loaded_size_bytes": 10678739926,
+  "loaded_size_vram_bytes": 10678739926,
+  "fully_gpu_resident": true,
+  "cline_state_matches": true,
+  "setup_created_alternate_model_removed": "gpt-oss:20b"
+}
