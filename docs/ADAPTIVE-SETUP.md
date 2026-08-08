@@ -9,16 +9,19 @@ supplied.
 ## Fresh-machine bootstrap (Windows)
 
 `setup.ps1` is the friendly entry point for a clean
-Windows 10/11 machine. Its default applied run installs Python, Ollama, VS Code,
+Windows 10/11 machine. It first shows a numbered plan and asks for confirmation.
+If approved, it installs Python, Ollama, VS Code,
 the pinned/tested Cline extension, Node.js and Codex only when each is absent;
 persists the local-only Ollama settings; detects VRAM after Ollama starts;
 downloads only the selected model; runs the full staging gate; and configures
-Cline and Codex. Preview it first:
+Cline and Codex:
 
 ```powershell
 .\setup.ps1
-.\setup.ps1 -Apply
 ```
+
+No second command is required. Answering anything other than `y` or `yes`
+cancels without making changes.
 
 Options include `-Lane coding_quality`, `-ModelsPath D:\AI\Models`,
 `-InstallCline:$false`, and `-InstallCodex:$false`. The script uses WinGet for

@@ -16,12 +16,12 @@ The automated installer currently supports Windows 10/11 with WinGet.
 git clone git@github.com:lbotinelly/local-ai-tooling.git
 cd .\local-ai-tooling
 
-# Preview every planned action. Changes nothing.
+# Review the plan, then confirm whether to continue.
 .\setup.ps1
-
-# Install missing tools, download one selected model, validate, and configure.
-.\setup.ps1 -Apply
 ```
+
+That is the entire setup flow. The script shows every planned action first and
+makes no changes unless you answer `y` or `yes` at the confirmation prompt.
 
 The default `balanced` lane is the right choice for most people. You can choose
 a different goal without knowing a model name:
@@ -34,14 +34,14 @@ a different goal without knowing a model name:
 | `coding_quality` | The strongest coding specialist that should fit |
 
 ```powershell
-.\setup.ps1 -Lane coding_quality -Apply
-.\setup.ps1 -ModelsPath D:\AI\Models -Apply
-.\setup.ps1 -InstallCodex:$false -Apply
+.\setup.ps1 -Lane coding_quality
+.\setup.ps1 -ModelsPath D:\AI\Models
+.\setup.ps1 -InstallCodex:$false
 ```
 
 ## What happens
 
-Without `-Apply`, the setup is a read-only preview. With `-Apply`, it:
+After you approve the displayed plan, setup:
 
 1. Installs missing prerequisites.
 2. Starts Ollama on localhost and detects available VRAM.

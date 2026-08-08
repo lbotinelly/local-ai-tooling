@@ -31,7 +31,7 @@ if (-not $Apply) {
         install_cline = $InstallCline
         install_codex = $InstallCodex
         steps = $steps
-        note = 'Run with -Apply to authorize installs, the selected model download, and configuration.'
+        note = 'No changes were made.'
     } | ConvertTo-Json -Depth 5
     return
 }
