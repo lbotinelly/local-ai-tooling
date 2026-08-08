@@ -1,142 +1,173 @@
 # Hardware-adaptive local model setup
 
-This project turns detected host capabilities into a repeatable recommendation
-and validation workflow. Detection and planning are read-only. Applying a plan
-never downloads a model unless `-Pull` is supplied, and it does not redirect a
-coding tool unless every selected role passes validation and integration
-configuration is requested.
+This guide explains how hardware detection becomes a model recommendation, a
+validated set of stable aliases, and a reversible coding-tool configuration.
 
-## Fresh-machine bootstrap (Windows)
-
-`setup.ps1` is the friendly entry point for a clean
-Windows 10/11 machine. It first shows a numbered plan and asks for confirmation.
-If approved, it installs Python, Ollama, VS Code,
-the tested Cline extension, Node.js and Codex only when each is absent;
-persists the local-only Ollama settings; detects VRAM after Ollama starts;
-downloads only the selected role models; runs the full staging gate; and
-configures Cline, Codex, and other detected supported harnesses:
+For a normal Windows installation, use the friendly entry point:
 
 ```powershell
 .\setup.ps1
 ```
 
-No second command is required. Answering anything other than `y` or `yes`
+It shows the complete plan, asks once for confirmation, and performs the full
+workflow. The lower-level commands later in this guide are for maintainers,
+testing, and unusual existing installations.
+
+## Fresh-machine setup
+
+The installer currently supports Windows 10/11 with WinGet. After confirmation,
+it can:
+
+1. Install Python, Ollama, VS Code, the tested Cline extension, Node.js, and
+   Codex when requested and missing.
+2. Persist a localhost-only Ollama runtime and the chosen model-store path.
+3. Start Ollama, detect available VRAM, and generate a recommendation.
+4. Download only the selected agent and optional auxiliary models.
+5. Stage and validate every selected role before publishing stable aliases.
+6. Configure Cline, Codex, and other detected supported coding tools.
+7. Retain benchmarks, snapshots, guided steps, and rollback artifacts.
+
+No second command is required. Anything other than `y` or `yes` at the prompt
 cancels without making changes.
 
-Options include `-Lane coding_quality`, `-ModelsPath D:\AI\Models`,
-`-InstallCline:$false`, and `-InstallCodex:$false`. The script uses WinGet for
-missing applications and fails rather than silently substituting packages when
-WinGet/App Installer is unavailable. A missing Cline extension is installed at
-the tested `saoudrizwan.claude-dev@4.1.6` layout; an existing version is never
-downgraded. Reload VS Code once after bootstrap when the versioned adapter was
-used so its extension host reads the persisted local provider state.
-Integrations that require an in-app choice, including Xcode, are retained as
-short guided steps instead of being changed through private state.
+Common options:
 
-The bootstrap is currently Windows-specific because the retained Cline and
-Ollama desktop configuration paths are Windows-specific. Capability detection,
-catalog selection and Python benchmark tools are portable; Linux/macOS install
-wrappers remain future work.
+```powershell
+.\setup.ps1 -Lane coding_quality
+.\setup.ps1 -ModelsPath D:\AI\Models
+.\setup.ps1 -InstallCline:$false
+.\setup.ps1 -InstallCodex:$false
+```
+
+The installer fails with a clear message if WinGet/App Installer is unavailable;
+it does not silently substitute packages. A missing Cline extension is installed
+at the tested `saoudrizwan.claude-dev@4.1.6` layout. An existing version is
+preserved and receives automatic configuration only when a supported adapter is
+available.
+
+Reload VS Code once after setup if the versioned Cline adapter was used.
+Integrations that require an in-app choice, including Xcode, are listed in the
+generated `INTEGRATION-GUIDE.md` instead of being changed through private state.
+
+The bootstrap remains Windows-specific because the retained Cline and Ollama
+desktop configuration paths are Windows-specific. Capability detection, catalog
+selection, and the Python benchmarks are portable; Linux and macOS bootstrap
+wrappers are not yet included.
 
 ## What is detected
 
 `scripts/detect_capabilities.py` records the operating system, system RAM,
-accelerator backend, total VRAM, initially available VRAM, Ollama executable and
-the evidence source. Detection order is:
+accelerator backend, total and initially available VRAM, Ollama executable, and
+the evidence source.
+
+Accelerator evidence is considered in this order:
 
 1. The latest Ollama `inference compute` record. This is authoritative on the
-   present AMD/ROCm host and avoids the Windows WMI 4 GiB integer overflow.
+   reference AMD/ROCm host and avoids the Windows WMI 4 GiB integer overflow.
 2. `nvidia-smi` on NVIDIA hosts.
-3. The 64-bit Windows display-adapter registry value on a fresh AMD/Intel host.
+3. The 64-bit Windows display-adapter registry value on a fresh AMD or Intel
+   host.
 4. A conservative 75% unified-memory budget on Apple Silicon.
-5. An explicit `--vram-gib` override when automatic evidence is unavailable.
 
-The recommendation is refused when VRAM cannot be detected; it never silently
-guesses from the GPU product name.
+An explicit `--vram-gib` value overrides the detected total when needed. If no
+VRAM evidence is available, recommendation stops and asks for that override; it
+never guesses from a GPU product name.
 
 ## Recommendation lanes
 
-- `fast`: favors the smallest responsive tool-capable model.
-- `balanced`: favors broad coding/tool quality while preserving context and
-  previously measured configurations.
-- `long_context`: favors native context capacity and practical KV headroom.
-- `coding_quality`: favors agentic-coding specialists.
+| Lane | Selection goal |
+|---|---|
+| `fast` | Prefer the smallest responsive, tool-capable model |
+| `balanced` | Balance coding quality, tool use, and context headroom |
+| `long_context` | Prefer native context capacity and practical KV-cache headroom |
+| `coding_quality` | Prefer agentic-coding specialists that fit the detected host |
 
-The catalog is `recommendations/model-catalog.json`. Every entry includes its
+The catalog lives at `recommendations/model-catalog.json`. Each entry records an
 exact Ollama tag, weight size, native context, minimum VRAM nomination, tool
-capabilities, lane scores, and source links. Static sizes only nominate a
-candidate. Ollama allocation, exact reported context, 100% GPU residency,
-repeated tool calls and bounded long-context retrieval decide whether it is
-safe to promote.
+capabilities, lane scores, and source links.
 
-The committed 24 GiB reference evidence deliberately preserves the proven
-Qwen3.5 9B Q4 balanced profile:
+Catalog sizes only nominate a candidate. Live allocation, exact reported
+context, full GPU residency, repeated native tool calls, and bounded
+long-context retrieval decide whether it is promoted.
 
-| Lane | Current 24 GiB recommendation | Contexts | Status |
+## Role-aware recommendations
+
+Every lane selects one tool-capable `agent` model. The recommender uses the
+remaining conservative VRAM budget for optional specialist roles:
+
+- `local-code:autocomplete` uses a compact fill-in-the-middle coding model.
+- `local-code:embedding` uses an embedding model for repository indexing and
+  retrieval.
+
+Smaller hosts may receive a smaller autocomplete model or no auxiliary role.
+Larger hosts receive the largest cataloged specialist that fits the remaining
+budget. Setup downloads and publishes only the roles in that host's plan.
+
+`OLLAMA_MAX_LOADED_MODELS=1` remains the conservative default, so roles swap
+through one residency slot rather than accumulating in VRAM.
+
+## Reference evidence from the 24 GiB host
+
+The committed evidence preserves the original Qwen3.5 9B Q4 balanced result.
+These are reference measurements, not fixed recommendations for other machines.
+
+| Lane | Reference recommendation | Contexts | Status |
 |---|---|---|---|
-| Fast | Qwen3.5 2B Q4 | 32K / 64K / 96K | Must benchmark |
+| Fast | Qwen3.5 2B Q4 | 32K / 64K / 96K | Requires benchmark |
 | Balanced | Qwen3.5 9B Q4 | 128K / 192K / 256K | Previously passed |
 | Long context | Qwen3.5 9B Q4 | 128K / 192K / 256K | Previously passed |
 | Coding quality | Qwen3-Coder 30B-A3B Q4 | 32K / 64K / 96K | Tight fit; must benchmark |
 
-The specialist lane is an option, not an automatic replacement. A nominal
-19 GiB weight on a 24 GiB GPU leaves much less KV/runtime headroom than the
-current 9B model, so the staging gate is essential.
+The specialist lane is an option, not an automatic upgrade. Nominal 19 GiB
+weights on a 24 GiB GPU leave much less KV-cache and runtime headroom than the
+9B model, which is why the staging gate remains mandatory.
 
-## Role-aware recommendations
+## Maintainer workflow
 
-Every lane always selects one tool-capable `agent` model. The recommender then
-uses the remaining conservative VRAM budget for two optional specialist roles:
-
-- `local-code:autocomplete` uses a compact Qwen2.5-Coder base model with
-  fill-in-the-middle support.
-- `local-code:embedding` uses EmbeddingGemma for repository indexing and RAG.
-
-Smaller hosts may receive a smaller autocomplete model or no auxiliary role at
-all. Larger hosts receive the largest cataloged specialist that fits the
-remaining budget. Setup downloads and publishes only the roles in that
-machine's generated plan. `OLLAMA_MAX_LOADED_MODELS=1` remains the conservative
-default, so roles swap rather than accumulating in VRAM.
-
-## Step-by-step usage
-
-From the repository root:
+The direct planner and apply script separate read-only planning from explicit
+machine changes. Unlike `setup.ps1`, they do not provide an interactive
+confirmation.
 
 ```powershell
-# 1. Detect this host without changing it.
+# 1. Inspect detected host capabilities.
 python .\scripts\detect_capabilities.py
 
-# 2. Generate/refresh the plan. Use --lane coding_quality to change the active lane.
+# 2. Generate or refresh the recommendation.
 python .\scripts\recommend_setup.py --lane balanced
 
-# 3. Inspect exactly what apply would do. This downloads and changes nothing.
+# 3. Preview the generated plan. This changes nothing.
 .\scripts\apply-adaptive-setup.ps1 -Lane balanced
 
-# 4. Apply an already-installed selection, stage aliases, and run every gate.
-.\scripts\apply-adaptive-setup.ps1 -Lane balanced -Apply
-
-# 5. If and only if selected role models are absent, permit those planned pulls.
-.\scripts\apply-adaptive-setup.ps1 -Lane coding_quality -Apply -Pull
-
-# 6. After successful validation, optionally configure all detected harnesses.
+# 4. Apply when every selected model is already installed.
 .\scripts\apply-adaptive-setup.ps1 -Lane balanced -Apply -ConfigureHarnesses
 
-# 7. Verify the promoted plan. Live Ollama remains localhost-only by default.
+# 5. Or permit downloads for missing selected models.
+.\scripts\apply-adaptive-setup.ps1 -Lane balanced -Apply -Pull -ConfigureHarnesses
+
+# 6. Verify the promoted plan and localhost runtime.
 .\scripts\verify.ps1 -PlanPath .\results\adaptive-plan.json -Lane balanced
 ```
 
-Apply artifacts are retained under
-`generated/<lane>-<catalog-id>/<timestamp>/`: all three agent Modelfiles, any
-auxiliary-role Modelfiles, preexisting alias Modelfiles
-when present, raw allocation results, tool-call and role-validation results,
-the synthetic canary and result, generated Codex files, configuration
-snapshots, the integration handoff guide, and `apply-result.json`.
+Without `-Pull`, direct apply fails if a selected model is absent. Without
+`-ConfigureHarnesses`, it validates and promotes aliases but leaves coding-tool
+settings unchanged.
 
-Rollback is a dry run unless `-Apply` is supplied. It restores any prior
-generic alias Modelfiles and generated Codex files, rolls back only Cline's six
-changed fields, calls supported Ollama integration restore flows, and restores
-managed config files only when they have not changed since setup. User changes
-made afterward are never overwritten automatically:
+## Retained artifacts
+
+Each applied run writes to
+`generated/<lane>-<catalog-id>/<timestamp>/`. The directory includes:
+
+- Agent and optional auxiliary-role Modelfiles.
+- Previous alias Modelfiles when an alias already existed.
+- Allocation, tool-call, role-validation, and long-context results.
+- The synthetic canary input and output.
+- Generated Codex files.
+- Integration snapshots, results, and `INTEGRATION-GUIDE.md`.
+- The final `apply-result.json` used for verification and rollback.
+
+## Rollback
+
+Rollback previews its actions unless `-Apply` is supplied:
 
 ```powershell
 $artifact = (Get-Content .\results\latest-apply.json -Raw | ConvertFrom-Json).artifact_directory
@@ -144,13 +175,17 @@ $artifact = (Get-Content .\results\latest-apply.json -Raw | ConvertFrom-Json).ar
 .\scripts\rollback-adaptive-setup.ps1 -ArtifactDirectory $artifact -Apply
 ```
 
+It restores prior alias Modelfiles and generated Codex files, rolls back only
+Cline fields owned by setup, invokes supported Ollama integration restore flows,
+and restores managed config files only when they still match setup's output.
+Files changed afterward are left alone for manual resolution.
+
 ## Synthetic tier validation
 
-The recommendation engine is dependency-free and tested at 4, 6, 8, 12, 16,
-20, 24, 32, 40, 48, 80, 96 and 320 GiB. The test asserts that every lane stays
-inside the catalog's VRAM floor, auxiliary roles remain within the remaining
-budget, every context is ordered, and no context exceeds the model's native
-limit:
+The dependency-free recommendation engine is tested at 4, 6, 8, 12, 16, 20,
+24, 32, 40, 48, 80, 96, and 320 GiB. Tests ensure each lane stays inside the
+catalog VRAM floor, auxiliary roles fit the remaining budget, contexts remain
+ordered, and no context exceeds its model's native limit:
 
 ```powershell
 cd .\scripts
@@ -159,16 +194,18 @@ python -m unittest -v test_recommend_setup.py
 
 ## Why these candidates
 
-The baseline family comes from the current [Qwen3.5 Ollama tags](https://ollama.com/library/qwen3.5/tags),
-which expose tools, thinking and 256K context across compact and larger sizes.
-[Qwen3-Coder](https://ollama.com/library/qwen3-coder/tags) supplies the agentic
-coding specialist; [Devstral Small 2](https://ollama.com/library/devstral-small-2/tags)
+The baseline family comes from the current
+[Qwen3.5 Ollama tags](https://ollama.com/library/qwen3.5/tags), which expose tool
+use, thinking, and 256K context across compact and larger sizes.
+[Qwen3-Coder](https://ollama.com/library/qwen3-coder/tags) supplies the coding
+specialist; [Devstral Small 2](https://ollama.com/library/devstral-small-2/tags)
 and [gpt-oss](https://ollama.com/library/gpt-oss/tags) are cataloged alternatives.
-The policy follows Ollama's guidance that coding/agent workloads need at least
+
+The policy follows Ollama's guidance that coding-agent workloads need at least
 64K context and that larger contexts consume more VRAM
 ([context documentation](https://docs.ollama.com/context-length)). Q8 KV is
 paired with flash attention based on the [Ollama FAQ](https://docs.ollama.com/faq).
 
-Catalog estimates must be refreshed when tags, runtimes or quantizations
-change. A changed tag is always treated as unvalidated even when its family and
-nominal size match an older successful result.
+Catalog estimates must be refreshed when tags, runtimes, or quantizations
+change. A changed tag is unvalidated even when its family and nominal size match
+an older successful result.
