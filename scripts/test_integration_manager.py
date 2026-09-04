@@ -14,6 +14,7 @@ from integration_manager import (
     apply_integrations,
     build_plan,
     detect_all,
+    inspect_integrations,
     rollback_integrations,
 )
 from recommend_setup import recommend
@@ -114,6 +115,8 @@ class IntegrationManagerTests(unittest.TestCase):
             runner=self.runner,
         )
         statuses = {item["id"]: item["status"] for item in result["results"]}
+        self.assertEqual("PARTIAL", result["status"])
+        self.assertEqual("PARTIAL", inspect_integrations(artifact)["status"])
         self.assertEqual("configured", statuses["continue"])
         self.assertEqual("configured", statuses["aider"])
         self.assertEqual("configured", statuses["zed"])
@@ -122,12 +125,16 @@ class IntegrationManagerTests(unittest.TestCase):
 
         updated_continue = continue_path.read_text(encoding="utf-8")
         self.assertIn("Existing Model", updated_continue)
-        self.assertIn("local-code:daily", updated_continue)
+        self.assertIn("local-code:best", updated_continue)
+        self.assertIn("Best — Qwen 3.5 9B (Q4_K_M)", updated_continue)
         self.assertIn("local-code:autocomplete", updated_continue)
         self.assertIn("local-code:embedding", updated_continue)
         updated_zed = json.loads(zed_path.read_text(encoding="utf-8"))
         self.assertEqual("Existing", updated_zed["theme"])
         self.assertTrue(updated_zed["language_models"]["ollama"]["custom"])
+        registered = updated_zed["language_models"]["ollama"]["available_models"][-1]
+        self.assertEqual("local-code:best", registered["name"])
+        self.assertEqual("Best — Qwen 3.5 9B (Q4_K_M)", registered["display_name"])
         updated_jetbrains = json.loads(jetbrains_path.read_text(encoding="utf-8"))
         self.assertIn("Existing", updated_jetbrains["agent_servers"])
         self.assertIn("Local AI Tooling", updated_jetbrains["agent_servers"])
@@ -272,6 +279,32 @@ class IntegrationManagerTests(unittest.TestCase):
         )
         self.assertEqual("configured", result["results"][0]["status"])
         self.assertIn("configure-cline.py", self.runner.calls[-1][1])
+
+    def test_existing_codex_profile_is_verified_without_relaunching(self) -> None:
+        profile = self.host.home / ".codex" / "local-code.config.toml"
+        profile.parent.mkdir(parents=True)
+        profile.write_text(
+            'model = "local-code:best"\nmodel_context_window = 196608\n',
+            encoding="utf-8",
+        )
+        launcher = self.host.appdata / "npm" / "codex-local-code.ps1"
+        launcher.parent.mkdir(parents=True)
+        launcher.write_text("codex --oss\n", encoding="utf-8")
+        codex = next(entry for entry in self.detections() if entry["id"] == "codex")
+
+        result = apply_integrations(
+            INTEGRATION_CATALOG,
+            self.choice,
+            [codex],
+            self.host,
+            self.host.home / "codex-artifact",
+            runner=self.runner,
+        )
+
+        self.assertEqual("PASS", result["status"])
+        self.assertEqual("configured", result["results"][0]["status"])
+        self.assertEqual("verified local-code Codex profile", result["results"][0]["method"])
+        self.assertFalse(any(call[:3] == ["ollama", "launch", "codex"] for call in self.runner.calls))
 
 
 if __name__ == "__main__":

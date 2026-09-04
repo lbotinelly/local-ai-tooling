@@ -196,6 +196,7 @@ def build_plan(catalog: dict[str, Any], choice: dict[str, Any], detections: list
         "schema_version": 1,
         "mode": "integration-plan",
         "model": choice["roles"]["agent"]["alias"],
+        "display_name": choice["roles"]["agent"]["display_name"],
         "context": choice["roles"]["agent"]["context"],
         "integrations": integrations,
         "detected": [item["id"] for item in integrations if item["detected"]],
@@ -251,7 +252,7 @@ def continue_items(choice: dict[str, Any]) -> list[str]:
     roles = choice["roles"]
     agent = roles["agent"]
     items = [
-        "- name: Local Code",
+        f"- name: {agent['display_name']}",
         "  provider: ollama",
         f"  model: {agent['alias']}",
         "  apiBase: http://127.0.0.1:11434",
@@ -268,7 +269,7 @@ def continue_items(choice: dict[str, Any]) -> list[str]:
     if autocomplete:
         items.extend(
             [
-                "- name: Local Code Autocomplete",
+                f"- name: Autocomplete — {autocomplete['display_name']}",
                 "  provider: ollama",
                 f"  model: {autocomplete['alias']}",
                 "  apiBase: http://127.0.0.1:11434",
@@ -282,7 +283,7 @@ def continue_items(choice: dict[str, Any]) -> list[str]:
     if embedding:
         items.extend(
             [
-                "- name: Local Code Embeddings",
+                f"- name: Embeddings — {embedding['display_name']}",
                 "  provider: ollama",
                 f"  model: {embedding['alias']}",
                 "  apiBase: http://127.0.0.1:11434",
@@ -327,20 +328,20 @@ def merge_json_file(
 
 def apply_aider(choice: dict[str, Any], host: HostPaths, state: dict[str, Any]) -> dict[str, Any]:
     config = host.home / ".aider.conf.yml"
+    agent = choice["roles"]["agent"]
+    provider_model = f"ollama_chat/{agent['alias']}"
     record = snapshot_file(state, "aider", config)
     updated = replace_managed_yaml_list(
         read_text(config),
         "alias",
         "aider",
-        ['- "local-code:ollama_chat/local-code:daily"'],
+        [f'- "local-code:{provider_model}"'],
     )
     atomic_write(config, updated)
     finish_snapshot(record, config)
     metadata = host.home / ".aider.model.metadata.json"
-    agent = choice["roles"]["agent"]
-
     def update(data: dict[str, Any]) -> None:
-        data["ollama_chat/local-code:daily"] = {
+        data[provider_model] = {
             "max_tokens": 8192,
             "max_input_tokens": agent["context"],
             "max_output_tokens": 8192,
@@ -379,7 +380,7 @@ def apply_zed(choice: dict[str, Any], host: HostPaths, state: dict[str, Any]) ->
         models.append(
             {
                 "name": agent["alias"],
-                "display_name": "Local Code (validated)",
+                "display_name": agent["display_name"],
                 "max_tokens": agent["context"],
                 "supports_tools": "tools" in agent["capabilities"],
                 "supports_thinking": "thinking" in agent["capabilities"],
@@ -431,6 +432,43 @@ def apply_ollama_launch(entry: dict[str, Any], choice: dict[str, Any], state: di
     return {"id": entry["id"], "status": "configured", "method": "ollama launch --config"}
 
 
+def codex_profile_matches(choice: dict[str, Any], host: HostPaths) -> bool:
+    profile = host.home / ".codex" / "local-code.config.toml"
+    launcher = host.appdata / "npm" / "codex-local-code.ps1"
+    content = read_text(profile)
+    agent = choice["roles"]["agent"]
+    return (
+        launcher.is_file()
+        and f'model = "{agent["alias"]}"' in content
+        and f'model_context_window = {agent["context"]}' in content
+    )
+
+
+def cline_state_matches(choice: dict[str, Any], database: Path, runner: Runner) -> bool:
+    if not database.is_file():
+        return False
+    agent = choice["roles"]["agent"]
+    result = runner(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "configure-cline.py"),
+            "inspect",
+            "--database",
+            str(database),
+            "--model",
+            agent["alias"],
+            "--context",
+            str(agent["context"]),
+        ]
+    )
+    if result.returncode != 0:
+        return False
+    try:
+        return bool(json.loads(result.stdout).get("matches"))
+    except (json.JSONDecodeError, AttributeError):
+        return False
+
+
 def apply_cline(
     entry: dict[str, Any],
     choice: dict[str, Any],
@@ -440,6 +478,8 @@ def apply_cline(
     runner: Runner,
 ) -> dict[str, Any]:
     database = host.appdata / "Code" / "User" / "globalStorage" / "state.vscdb"
+    if cline_state_matches(choice, database, runner):
+        return {"id": "cline", "status": "configured", "method": "verified existing Cline state"}
     legacy_version = entry.get("legacy_extension_version")
     legacy_install = list(
         (host.home / ".vscode" / "extensions").glob(
@@ -482,6 +522,7 @@ def write_guide(path: Path, choice: dict[str, Any], results: list[dict[str, Any]
         "# Local AI integration handoff",
         "",
         f"Validated agent model: `{choice['roles']['agent']['alias']}`",
+        f"Display label: {choice['roles']['agent']['display_name']}",
         f"Validated context: {choice['roles']['agent']['context']:,} tokens",
         "",
         "Automatic configuration and guided steps are both retained here.",
@@ -525,7 +566,9 @@ def apply_integrations(
         if not entry["detected"] or (include is not None and entry["id"] not in include):
             continue
         try:
-            if entry["mode"] == "ollama_launch":
+            if entry["id"] == "codex" and codex_profile_matches(choice, host):
+                result = {"id": "codex", "status": "configured", "method": "verified local-code Codex profile"}
+            elif entry["mode"] == "ollama_launch":
                 result = apply_ollama_launch(entry, choice, state, runner)
             elif entry["mode"] == "cline":
                 result = apply_cline(entry, choice, host, state, artifact, runner)
@@ -548,7 +591,7 @@ def apply_integrations(
     atomic_write(state_path, json.dumps(state, indent=2, ensure_ascii=False) + "\n")
     payload = {
         "schema_version": 1,
-        "status": "PASS" if all(item["status"] in {"configured", "guided"} for item in results) else "PARTIAL",
+        "status": "PASS" if all(item["status"] == "configured" for item in results) else "PARTIAL",
         "results": results,
         "state": str(state_path),
         "guide": str(guide_path),
@@ -568,7 +611,14 @@ def inspect_integrations(artifact: Path) -> dict[str, Any]:
         path = Path(record["path"])
         matches = path.is_file() and sha256_text(read_text(path)) == record.get("after_hash")
         checks.append({"integration": record["integration"], "path": str(path), "matches": matches})
-    return {"status": "PASS" if all(item["matches"] for item in checks) else "CHANGED", "checks": checks, "results": result["results"]}
+    configuration_status = (
+        "PASS" if all(item["status"] == "configured" for item in result["results"]) else "PARTIAL"
+    )
+    if not all(item["matches"] for item in checks):
+        status = "CHANGED"
+    else:
+        status = configuration_status
+    return {"status": status, "checks": checks, "results": result["results"]}
 
 
 def rollback_integrations(artifact: Path, runner: Runner = run_command) -> dict[str, Any]:

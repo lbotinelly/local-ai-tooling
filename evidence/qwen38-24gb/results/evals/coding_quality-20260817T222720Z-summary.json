@@ -1,0 +1,1110 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-08-17T22:27:20.030109+00:00",
+  "endpoint": "http://127.0.0.1:11434",
+  "suite": {
+    "lane": "coding_quality",
+    "path": "F:\\Replica\\NAS\\Files\\repo\\github\\lbotinelly\\local-ai-tooling\\evals\\suites\\coding.json",
+    "cases": 3
+  },
+  "ranking": [
+    {
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "adherence": 1.0
+    },
+    {
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "adherence": 0.8889
+    },
+    {
+      "model": "local-code:daily",
+      "adherence": 0.0
+    }
+  ],
+  "reports": [
+    {
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "lane": "coding_quality",
+      "adherence": 0.8889,
+      "weakest_case": "code-signature-adherence",
+      "required_check_failures": 1,
+      "failure_samples": [
+        {
+          "case_id": "code-signature-adherence",
+          "detail": "1 hits for /```/ (need 2)"
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "code-signature-adherence",
+          "title": "Exact signature and dependency discipline",
+          "repeats": 3,
+          "mean_score": 0.6667,
+          "worst_score": 0.0,
+          "consistency": 0.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "1 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 899,
+                "tokens_per_second": 34.47,
+                "time_to_first_token_seconds": 0.278,
+                "wall_seconds": 50.859
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "1 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 846,
+                "tokens_per_second": 34.5,
+                "time_to_first_token_seconds": 0.13,
+                "wall_seconds": 25.281
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "1 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "1 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 34.25,
+                "time_to_first_token_seconds": 0.135,
+                "wall_seconds": 41.641
+              }
+            }
+          ]
+        },
+        {
+          "case_id": "code-refactor-plan",
+          "title": "Structured refactor plan",
+          "repeats": 3,
+          "mean_score": 1.0,
+          "worst_score": 1.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": true,
+                  "required": true,
+                  "detail": "parsed"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 items at 'steps' (allowed 4..4)"
+                },
+                {
+                  "type": "require_all",
+                  "passed": true,
+                  "required": false,
+                  "detail": "all present"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 950,
+                "tokens_per_second": 34.31,
+                "time_to_first_token_seconds": 0.278,
+                "wall_seconds": 28.781
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": true,
+                  "required": true,
+                  "detail": "parsed"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 items at 'steps' (allowed 4..4)"
+                },
+                {
+                  "type": "require_all",
+                  "passed": true,
+                  "required": false,
+                  "detail": "all present"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 875,
+                "tokens_per_second": 34.33,
+                "time_to_first_token_seconds": 0.13,
+                "wall_seconds": 26.203
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": true,
+                  "required": true,
+                  "detail": "parsed"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 items at 'steps' (allowed 4..4)"
+                },
+                {
+                  "type": "require_all",
+                  "passed": true,
+                  "required": false,
+                  "detail": "all present"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1231,
+                "tokens_per_second": 34.21,
+                "time_to_first_token_seconds": 0.131,
+                "wall_seconds": 36.735
+              }
+            }
+          ]
+        },
+        {
+          "case_id": "code-bug-localization",
+          "title": "Precise defect identification",
+          "repeats": 3,
+          "mean_score": 1.0,
+          "worst_score": 1.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": true,
+                  "required": true,
+                  "detail": "98 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 713,
+                "tokens_per_second": 34.4,
+                "time_to_first_token_seconds": 0.374,
+                "wall_seconds": 21.719
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": true,
+                  "required": true,
+                  "detail": "99 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 853,
+                "tokens_per_second": 34.32,
+                "time_to_first_token_seconds": 0.138,
+                "wall_seconds": 25.563
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": true,
+                  "required": true,
+                  "detail": "102 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 741,
+                "tokens_per_second": 34.32,
+                "time_to_first_token_seconds": 0.15,
+                "wall_seconds": 22.375
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "lane": "coding_quality",
+      "adherence": 1.0,
+      "weakest_case": "code-signature-adherence",
+      "required_check_failures": 0,
+      "failure_samples": [],
+      "cases": [
+        {
+          "case_id": "code-signature-adherence",
+          "title": "Exact signature and dependency discipline",
+          "repeats": 3,
+          "mean_score": 1.0,
+          "worst_score": 1.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "1 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 731,
+                "tokens_per_second": 56.17,
+                "time_to_first_token_seconds": 0.319,
+                "wall_seconds": 38.843
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "1 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 909,
+                "tokens_per_second": 53.88,
+                "time_to_first_token_seconds": 0.134,
+                "wall_seconds": 17.563
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "2 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "1 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 830,
+                "tokens_per_second": 55.35,
+                "time_to_first_token_seconds": 0.135,
+                "wall_seconds": 15.75
+              }
+            }
+          ]
+        },
+        {
+          "case_id": "code-refactor-plan",
+          "title": "Structured refactor plan",
+          "repeats": 3,
+          "mean_score": 1.0,
+          "worst_score": 1.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": true,
+                  "required": true,
+                  "detail": "parsed"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 items at 'steps' (allowed 4..4)"
+                },
+                {
+                  "type": "require_all",
+                  "passed": true,
+                  "required": false,
+                  "detail": "all present"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 951,
+                "tokens_per_second": 50.31,
+                "time_to_first_token_seconds": 0.3,
+                "wall_seconds": 19.906
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": true,
+                  "required": true,
+                  "detail": "parsed"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 items at 'steps' (allowed 4..4)"
+                },
+                {
+                  "type": "require_all",
+                  "passed": true,
+                  "required": false,
+                  "detail": "all present"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 979,
+                "tokens_per_second": 50.0,
+                "time_to_first_token_seconds": 0.129,
+                "wall_seconds": 20.438
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": true,
+                  "required": true,
+                  "detail": "parsed"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 items at 'steps' (allowed 4..4)"
+                },
+                {
+                  "type": "require_all",
+                  "passed": true,
+                  "required": false,
+                  "detail": "all present"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1266,
+                "tokens_per_second": 50.47,
+                "time_to_first_token_seconds": 0.137,
+                "wall_seconds": 25.984
+              }
+            }
+          ]
+        },
+        {
+          "case_id": "code-bug-localization",
+          "title": "Precise defect identification",
+          "repeats": 3,
+          "mean_score": 1.0,
+          "worst_score": 1.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": true,
+                  "required": true,
+                  "detail": "120 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 837,
+                "tokens_per_second": 53.81,
+                "time_to_first_token_seconds": 2.9,
+                "wall_seconds": 19.219
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": true,
+                  "required": true,
+                  "detail": "111 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "4 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 812,
+                "tokens_per_second": 50.74,
+                "time_to_first_token_seconds": 0.137,
+                "wall_seconds": 16.672
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 1.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": true,
+                  "required": true,
+                  "detail": "98 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "1 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": true,
+                  "required": true,
+                  "detail": "5 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 742,
+                "tokens_per_second": 51.91,
+                "time_to_first_token_seconds": 0.16,
+                "wall_seconds": 15.031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "local-code:daily",
+      "lane": "coding_quality",
+      "adherence": 0.0,
+      "weakest_case": "code-signature-adherence",
+      "required_check_failures": 21,
+      "failure_samples": [
+        {
+          "case_id": "code-signature-adherence",
+          "detail": "0 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+        },
+        {
+          "case_id": "code-signature-adherence",
+          "detail": "0 hits for /```/ (need 2)"
+        },
+        {
+          "case_id": "code-signature-adherence",
+          "detail": "0 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+        },
+        {
+          "case_id": "code-signature-adherence",
+          "detail": "0 hits for /```/ (need 2)"
+        },
+        {
+          "case_id": "code-signature-adherence",
+          "detail": "0 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+        },
+        {
+          "case_id": "code-signature-adherence",
+          "detail": "0 hits for /```/ (need 2)"
+        },
+        {
+          "case_id": "code-refactor-plan",
+          "detail": "no parsable JSON found"
+        },
+        {
+          "case_id": "code-refactor-plan",
+          "detail": "no parsable JSON found"
+        },
+        {
+          "case_id": "code-refactor-plan",
+          "detail": "no parsable JSON found"
+        },
+        {
+          "case_id": "code-refactor-plan",
+          "detail": "no parsable JSON found"
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "code-signature-adherence",
+          "title": "Exact signature and dependency discipline",
+          "repeats": 3,
+          "mean_score": 0.0,
+          "worst_score": 0.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": false,
+                  "detail": "0 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 83.12,
+                "time_to_first_token_seconds": 0.121,
+                "wall_seconds": 32.875
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": false,
+                  "detail": "0 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 84.03,
+                "time_to_first_token_seconds": 0.058,
+                "wall_seconds": 17.281
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /```/ (need 2)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": false,
+                  "detail": "0 hits for /raise ValueError/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 84.0,
+                "time_to_first_token_seconds": 0.06,
+                "wall_seconds": 17.266
+              }
+            }
+          ]
+        },
+        {
+          "case_id": "code-refactor-plan",
+          "title": "Structured refactor plan",
+          "repeats": 3,
+          "mean_score": 0.0,
+          "worst_score": 0.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": false,
+                  "required": true,
+                  "detail": "no parsable JSON found"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": false,
+                  "required": true,
+                  "detail": "no parsable JSON found"
+                },
+                {
+                  "type": "require_all",
+                  "passed": false,
+                  "required": false,
+                  "detail": "missing: independently_landable, first_commit, files_touched"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 83.7,
+                "time_to_first_token_seconds": 0.11,
+                "wall_seconds": 17.39
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": false,
+                  "required": true,
+                  "detail": "no parsable JSON found"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": false,
+                  "required": true,
+                  "detail": "no parsable JSON found"
+                },
+                {
+                  "type": "require_all",
+                  "passed": false,
+                  "required": false,
+                  "detail": "missing: independently_landable, first_commit, files_touched"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 83.08,
+                "time_to_first_token_seconds": 0.058,
+                "wall_seconds": 17.422
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "json_parses",
+                  "passed": false,
+                  "required": true,
+                  "detail": "no parsable JSON found"
+                },
+                {
+                  "type": "json_array_length",
+                  "passed": false,
+                  "required": true,
+                  "detail": "no parsable JSON found"
+                },
+                {
+                  "type": "require_all",
+                  "passed": false,
+                  "required": false,
+                  "detail": "missing: independently_landable, first_commit, files_touched"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 83.35,
+                "time_to_first_token_seconds": 0.062,
+                "wall_seconds": 17.407
+              }
+            }
+          ]
+        },
+        {
+          "case_id": "code-bug-localization",
+          "title": "Precise defect identification",
+          "repeats": 3,
+          "mean_score": 0.0,
+          "worst_score": 0.0,
+          "consistency": 1.0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 84.36,
+                "time_to_first_token_seconds": 0.193,
+                "wall_seconds": 17.312
+              }
+            },
+            {
+              "attempt": 2,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 84.42,
+                "time_to_first_token_seconds": 0.057,
+                "wall_seconds": 17.234
+              }
+            },
+            {
+              "attempt": 3,
+              "score": 0.0,
+              "checks": [
+                {
+                  "type": "word_count",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 words (allowed 20..180)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b/ (need 1)"
+                },
+                {
+                  "type": "require_regex",
+                  "passed": false,
+                  "required": true,
+                  "detail": "0 hits for /\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b/ (need 1)"
+                },
+                {
+                  "type": "forbid_regex",
+                  "passed": true,
+                  "required": false,
+                  "detail": "0 hits for /def median\\(values\\):[\\s\\S]*sorted\\(/ (allowed 0)"
+                }
+              ],
+              "metrics": {
+                "eval_tokens": 1400,
+                "tokens_per_second": 84.15,
+                "time_to_first_token_seconds": 0.056,
+                "wall_seconds": 17.219
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

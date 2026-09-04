@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-08-17T22:27:20.030109+00:00",
+  "lane": "coding_quality",
+  "items": [
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 1,
+      "text": "```python\ndef chunk_by_bytes(text: str, limit: int) -> list[str]:\n    if limit < 4:\n        raise ValueError(\"limit must be at least 4\")\n\n    chunks: list[str] = []\n    current: list[str] = []\n    current_bytes = 0\n\n    for ch in text:\n        ch_bytes = len(ch.encode(\"utf-8\"))\n        if current_bytes + ch_bytes > limit:\n            chunks.append(\"\".join(current))\n            current = []\n            current_bytes = 0\n        current.append(ch)\n        current_bytes += ch_bytes\n\n    if current:\n        chunks.append(\"\".join(current))\n\n    return chunks\n```"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 2,
+      "text": "```python\ndef chunk_by_bytes(text: str, limit: int) -> list[str]:\n    if limit < 4:\n        raise ValueError(\"limit must be at least 4\")\n\n    chunks: list[str] = []\n    current: list[str] = []\n    current_bytes = 0\n\n    for char in text:\n        char_bytes = len(char.encode(\"utf-8\"))\n        if current_bytes + char_bytes > limit:\n            chunks.append(\"\".join(current))\n            current = []\n            current_bytes = 0\n        current.append(char)\n        current_bytes += char_bytes\n\n    if current:\n        chunks.append(\"\".join(current))\n\n    return chunks\n```"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 3,
+      "text": "```python\ndef chunk_by_bytes(text: str, limit: int) -> list[str]:\n    if limit < 4:\n        raise ValueError(\"limit must be at least 4\")\n\n    chunks: list[str] = []\n    current: list[str] = []\n    current_bytes = 0\n\n    for ch in text:\n        ch_bytes = len(ch.encode(\"utf-8\"))\n        if current_bytes + ch_bytes > limit:\n            chunks.append(\"\".join(current))\n            current = []\n            current"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 1,
+      "text": "{\n  \"steps\": [\n    {\n      \"order\": 1,\n      \"action\": \"Extract all SQL access logic (connection pooling, query builders, transaction helpers) into a new sql_access.py module; update the original module to import and delegate to it.\",\n      \"files_touched\": [\"app.py\", \"sql_access.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 2,\n      \"action\": \"Extract all PDF rendering logic (template loading, layout computation, byte-stream assembly) into a new pdf_render.py module; update the original module to import and delegate to it.\",\n      \"files_touched\": [\"app.py\", \"pdf_render.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 3,\n      \"action\": \"Extract all HTTP routing logic (route table, request parsing, response serialization, middleware) into a new http_routing.py module; update the original module to import and delegate to it.\",\n      \"files_touched\": [\"app.py\", \"http_routing.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 4,\n      \"action\": \"Reduce app.py to a thin re-export facade (or delete it and update all external importers) so the three extracted modules are the sole source of truth.\",\n      \"files_touched\": [\"app.py\"],\n      \"independently_landable\": true\n    }\n  ],\n  \"first_commit\": \"Extract SQL access layer into sql_access.py\"\n}"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 2,
+      "text": "{\n  \"steps\": [\n    {\"order\": 1, \"action\": \"Extract all SQL access logic (connection pooling, query builders, transaction helpers) into a new sql_access.py module; update the original module to import from it\", \"files_touched\": [\"app.py\", \"sql_access.py\"], \"independently_landable\": true},\n    {\"order\": 2, \"action\": \"Extract all PDF rendering logic (template loading, page layout, byte serialization) into a new pdf_render.py module; update the original module to import from it\", \"files_touched\": [\"app.py\", \"pdf_render.py\"], \"independently_landable\": true},\n    {\"order\": 3, \"action\": \"Extract all HTTP routing logic (route table, request dispatch, middleware chain) into a new routing.py module; update the original module to import from it\", \"files_touched\": [\"app.py\", \"routing.py\"], \"independently_landable\": true},\n    {\"order\": 4, \"action\": \"Reduce the original app.py to a thin facade that only re-exports the public API from the three new modules, removing all residual inline code and dead imports\", \"files_touched\": [\"app.py\"], \"independently_landable\": true}\n  ],\n  \"first_commit\": \"Extract SQL access layer into sql_access.py\"\n}"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 3,
+      "text": "{\n  \"steps\": [\n    {\n      \"order\": 1,\n      \"action\": \"Extract all SQL access functions (connection pooling, query builders, transaction helpers) into a new sql_access.py module; replace the inlined SQL code in the original module with imports from sql_access.py\",\n      \"files_touched\": [\"sql_access.py\", \"app.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 2,\n      \"action\": \"Extract all PDF rendering logic (template loading, page layout, byte serialization) into a new pdf_render.py module; replace the inlined PDF code in the original module with imports from pdf_render.py\",\n      \"files_touched\": [\"pdf_render.py\", \"app.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 3,\n      \"action\": \"Extract all HTTP routing logic (route registration, request parsing, response serialization, middleware) into a new http_routing.py module; replace the inlined routing code in the original module with imports from http_routing.py\",\n      \"files_touched\": [\"http_routing.py\", \"app.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 4,\n      \"action\": \"Delete the now-empty app.py monolith and update every external import (entry-point scripts, tests, other packages) to reference sql_access, pdf_render, and http_routing directly\",\n      \"files_touched\": [\"app.py\", \"main.py\", \"tests/test_routes.py\"],\n      \"independently_landable\": true\n    }\n  ],\n  \"first_commit\": \"refactor: extract SQL access layer from app.py into sql_access.py\"\n}"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 1,
+      "text": "**Defect 1 \u2013 In-place mutation of the caller's list**\n\n`values.sort()` sorts the list in place. Any call, e.g. `median([3, 1, 2])`, permanently reorders the caller's list to `[1, 2, 3]`. The function silently destroys the original ordering as a side effect.\n\n**Defect 2 \u2013 Empty list raises `IndexError`**\n\nCalling `median([])` makes `len(values)` equal to 0, so `mid` is 0 and the even-length branch executes. It then evaluates `values[0]` and `values[-1]` on an empty list, producing:\n\n```\nIndexError: list index out of range\n```\n\ninstead of a meaningful error (e.g. `ValueError`) or a defined return value."
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 2,
+      "text": "**Defect 1 \u2013 In-place mutation of the caller's list**\n\n`values.sort()` sorts the list in place. Any input, e.g. `median([3, 1, 2])`, leaves the caller's original list permanently reordered to `[1, 2, 3]`. The function silently destroys the caller's data as a side effect.\n\n**Defect 2 \u2013 Empty list raises `IndexError`**\n\nInput: `median([])`. Because `len([]) % 2 == 0` is `True`, execution enters the even-length branch with `mid = 0`. It then evaluates `values[0]`, which raises `IndexError: list index out of range`. No median is returned; the function crashes instead of signalling that a median of an empty set is undefined."
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code-candidate:qwen38-27b-q4-daily",
+      "attempt": 3,
+      "text": "**Defect 1 \u2013 In-place mutation of the caller's list**\n\n`values.sort()` sorts the list in place. Any non-empty input, e.g. `median([3, 1, 2])`, leaves the caller's original list reordered to `[1, 2, 3]` as a side effect, even though the function's contract is only to *return* a value.\n\n**Defect 2 \u2013 Empty list raises `IndexError`**\n\nInput: `median([])`. `len(values)` is 0, so `mid = 0` and the even-length branch is taken. The expression `values[mid]` (i.e. `values[0]`) raises `IndexError: list index out of range` instead of raising a meaningful `ValueError` (or otherwise signalling that a median of zero elements is undefined)."
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 1,
+      "text": "```python\ndef chunk_by_bytes(text: str, limit: int) -> list[str]:\n    if limit < 4:\n        raise ValueError(\"limit must be at least 4\")\n\n    chunks: list[str] = []\n    current: list[str] = []\n    current_bytes = 0\n\n    for ch in text:\n        ch_bytes = len(ch.encode(\"utf-8\"))\n        if current and current_bytes + ch_bytes > limit:\n            chunks.append(\"\".join(current))\n            current = []\n            current_bytes = 0\n        current.append(ch)\n        current_bytes += ch_bytes\n\n    if current:\n        chunks.append(\"\".join(current))\n\n    return chunks\n```"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 2,
+      "text": "```python\ndef chunk_by_bytes(text: str, limit: int) -> list[str]:\n    if limit < 4:\n        raise ValueError(\"limit must be at least 4\")\n\n    chunks: list[str] = []\n    current: list[str] = []\n    current_bytes = 0\n\n    for ch in text:\n        ch_bytes = len(ch.encode(\"utf-8\"))\n        if current_bytes + ch_bytes > limit:\n            chunks.append(\"\".join(current))\n            current = []\n            current_bytes = 0\n        current.append(ch)\n        current_bytes += ch_bytes\n\n    if current:\n        chunks.append(\"\".join(current))\n\n    return chunks\n```"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 3,
+      "text": "```python\ndef chunk_by_bytes(text: str, limit: int) -> list[str]:\n    if limit < 4:\n        raise ValueError(\"limit must be at least 4\")\n\n    chunks: list[str] = []\n    current: list[str] = []\n    current_bytes = 0\n\n    for ch in text:\n        ch_bytes = len(ch.encode(\"utf-8\"))\n        if current and current_bytes + ch_bytes > limit:\n            chunks.append(\"\".join(current))\n            current = []\n            current_bytes = 0\n        current.append(ch)\n        current_bytes += ch_bytes\n\n    if current:\n        chunks.append(\"\".join(current))\n\n    return chunks\n```"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 1,
+      "text": "{\n  \"steps\": [\n    {\n      \"order\": 1,\n      \"action\": \"Extract all SQL access functions (connection pooling, query builders, transaction helpers) into a new db.py module; update app.py to import from db and remove the inlined SQL code\",\n      \"files_touched\": [\"app.py\", \"db.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 2,\n      \"action\": \"Extract all PDF rendering logic (template loading, layout computation, byte-stream assembly) into a new pdf_renderer.py module; update app.py to import from pdf_renderer and remove the inlined rendering code\",\n      \"files_touched\": [\"app.py\", \"pdf_renderer.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 3,\n      \"action\": \"Extract all HTTP routing (route table, request dispatch, middleware chain, response serialization) into a new routes.py module; update app.py to import from routes and remove the inlined routing code\",\n      \"files_touched\": [\"app.py\", \"routes.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 4,\n      \"action\": \"Reduce app.py to a thin entry-point that only wires db, pdf_renderer, and routes together (main() / create_app()); remove any residual dead code, add a module-level docstring describing the package layout\",\n      \"files_touched\": [\"app.py\"],\n      \"independently_landable\": true\n    }\n  ],\n  \"first_commit\": \"refactor: extract SQL access layer from app.py into db.py\"\n}"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 2,
+      "text": "{\n  \"steps\": [\n    {\n      \"order\": 1,\n      \"action\": \"Extract all SQL access logic (connection pooling, query builders, transaction helpers) into a dedicated sql_access.py module; update the original module to import from it.\",\n      \"files_touched\": [\"app.py\", \"sql_access.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 2,\n      \"action\": \"Extract all PDF rendering logic (template loading, page layout, byte serialization) into a dedicated pdf_render.py module; update the original module to import from it.\",\n      \"files_touched\": [\"app.py\", \"pdf_render.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 3,\n      \"action\": \"Extract all HTTP routing logic (route registration, request parsing, response shaping, middleware) into a dedicated http_routing.py module that imports from sql_access and pdf_render; update the original module to import from it.\",\n      \"files_touched\": [\"app.py\", \"http_routing.py\"],\n      \"independently_landable\": true\n    },\n    {\n      \"order\": 4,\n      \"action\": \"Reduce the original app.py to a thin facade that only re-exports the public API from the three extracted modules, removing all residual inline code and dead imports.\",\n      \"files_touched\": [\"app.py\"],\n      \"independently_landable\": true\n    }\n  ],\n  \"first_commit\": \"refactor: extract SQL access layer from app.py into sql_access.py\"\n}"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 3,
+      "text": "{\n  \"steps\": [\n    {\"order\": 1, \"action\": \"Extract all SQL access logic (connection pooling, query builders, transaction helpers) into a new sql_access.py module; replace inline code in the original module with imports from sql_access\", \"files_touched\": [\"app.py\", \"sql_access.py\"], \"independently_landable\": true},\n    {\"order\": 2, \"action\": \"Extract all PDF rendering logic (template loading, layout composition, byte-stream generation) into a new pdf_render.py module; replace inline code in the original module with imports from pdf_render\", \"files_touched\": [\"app.py\", \"pdf_render.py\"], \"independently_landable\": true},\n    {\"order\": 3, \"action\": \"Extract all HTTP routing and request-handler code (route table, middleware, dispatch) into a new http_routing.py module; replace inline code in the original module with imports from http_routing\", \"files_touched\": [\"app.py\", \"http_routing.py\"], \"independently_landable\": true},\n    {\"order\": 4, \"action\": \"Reduce the original module to a thin entry point that wires the three sub-modules together and re-exports the app object for the WSGI/ASGI server\", \"files_touched\": [\"app.py\"], \"independently_landable\": true}\n  ],\n  \"first_commit\": \"refactor: extract SQL access layer into sql_access.py\"\n}"
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 1,
+      "text": "**Defect 1 \u2013 In-place mutation of the caller's list**\n\n`values.sort()` sorts the list in place. Any caller that passes a list they still need in its original order will find it silently reordered.\n\n*Triggering input:* `median([3, 1, 2])`\n*Observed behaviour:* The function returns `2` (correct value), but the caller's list is now `[1, 2, 3]` instead of `[3, 1, 2]`.\n\n**Defect 2 \u2013 Crash on an empty list**\n\nWhen the list is empty, `len(values) % 2 == 0` is `True`, so the code indexes `values[0]` and `values[-1]` on a zero-length list.\n\n*Triggering input:* `median([])`\n*Observed behaviour:* An `IndexError: list index out of range` is raised instead of returning a value (or raising a meaningful domain error such as `ValueError`)."
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 2,
+      "text": "**Defect 1 \u2013 In-place mutation of the caller's list**\n\n`values.sort()` sorts the list in place. Any caller that passes a list (e.g. `median([9, 1, 5])`) will find their original list permanently reordered to `[1, 5, 9]` after the call, even though the function's contract is only to *return* a value.\n\n**Defect 2 \u2013 Crash on an empty list**\n\nInput: `median([])`. The list is empty, so `len(values) % 2 == 0` is `True` and the code enters the even-length branch. It then evaluates `values[mid]` (i.e. `values[0]`) on an empty list, raising an **`IndexError: list index out of range`** instead of returning a value or raising a meaningful domain error."
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "attempt": 3,
+      "text": "**Defect 1 \u2013 In-place mutation of the caller's list**\n\n`values.sort()` sorts the list in place. Any non-empty input, e.g. `median([3, 1, 2])`, permanently reorders the caller's list to `[1, 2, 3]`. The function should compute a median without altering the argument it receives.\n\n**Defect 2 \u2013 Empty list raises `IndexError`**\n\nInput: `median([])`. Because `len([]) % 2 == 0` is `True`, the code enters the even branch and evaluates `values[0]`, which raises `IndexError: list index out of range`. A meaningful error (or a defined return value) should be produced for an empty sequence instead of an unhandled index error."
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code:daily",
+      "attempt": 1,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code:daily",
+      "attempt": 2,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-signature-adherence",
+      "model": "local-code:daily",
+      "attempt": 3,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code:daily",
+      "attempt": 1,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code:daily",
+      "attempt": 2,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-refactor-plan",
+      "model": "local-code:daily",
+      "attempt": 3,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code:daily",
+      "attempt": 1,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code:daily",
+      "attempt": 2,
+      "text": ""
+    },
+    {
+      "lane": "coding_quality",
+      "case_id": "code-bug-localization",
+      "model": "local-code:daily",
+      "attempt": 3,
+      "text": ""
+    }
+  ]
+}

@@ -71,7 +71,7 @@ evidence needed to diagnose the failure.
 
 | Role | Stable alias |
 |---|---|
-| Agent, chat, editing, and tool use | `local-code:daily` |
+| Agent, chat, editing, and tool use | `local-code:best` |
 | Lower-memory fallback | `local-code:safe` |
 | Largest validated context | `local-code:max` |
 | Inline autocomplete, when selected | `local-code:autocomplete` |
@@ -100,6 +100,25 @@ configured and guided tools, and the run's artifact directory.
 Current plans and run output live under `results/` and `generated/`. The original
 24 GiB Qwen3.5 measurements remain under `evidence/qwen35-24gb/` as reference
 evidence, not as a fixed recommendation for every machine.
+
+## Comparing models on non-coding work
+
+Setup validates capability. To compare candidates on *quality* — literary craft
+or solution architecture — use the task evaluation harness:
+
+```powershell
+python .\scripts\eval_runner.py --suite literary --model qwen3.5:27b-q4_K_M --model gpt-oss:20b
+python .\scripts\eval_arena.py --generations .\results\evals\literary-<stamp>-generations.json
+python .\scripts\eval_score.py --lane literary --summary .\results\evals\literary-<stamp>-summary.json --write
+```
+
+Deterministic checks measure constraint adherence; you settle quality yourself
+through blind pairwise comparison. There is no LLM judge, because grading local
+models with a local judge of the same class is circular. The `literary` and
+`architecture` lanes ship with no scores until you measure them, and publish to
+`local-prose:*` and `local-arch:*` so they coexist with the coding aliases.
+
+See [the evaluation harness](evals/README.md) for the method.
 
 ## Safety and recovery
 
@@ -131,6 +150,7 @@ python .\scripts\recommend_setup.py --lane balanced
 
 ## Documentation
 
+- [Task evaluation harness for non-coding lanes](evals/README.md)
 - [Adaptive selection, validation, and rollback](docs/ADAPTIVE-SETUP.md)
 - [Coding-tool integrations](docs/INTEGRATIONS.md)
 - [Reproducing the validated 24 GiB Qwen3.5 run](docs/PROCEDURE.md)

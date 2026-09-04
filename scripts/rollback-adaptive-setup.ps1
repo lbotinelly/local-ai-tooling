@@ -22,6 +22,16 @@ foreach ($profile in @('safe', 'daily', 'max')) {
         $actions.Add("remove setup-created alias $alias")
     }
 }
+if ($result.registration_aliases) {
+    foreach ($property in $result.registration_aliases.PSObject.Properties) {
+        $oldModelfile = Join-Path $before "registration-$($property.Name).Modelfile"
+        if (Test-Path -LiteralPath $oldModelfile) {
+            $actions.Add("restore prior registration alias $($property.Value) from $oldModelfile")
+        } else {
+            $actions.Add("remove setup-created registration alias $($property.Value)")
+        }
+    }
+}
 if ($result.role_aliases) {
     foreach ($property in $result.role_aliases.PSObject.Properties) {
         $oldModelfile = Join-Path $before "$($property.Name).Modelfile"
@@ -66,6 +76,19 @@ foreach ($profile in @('safe', 'daily', 'max')) {
         continue
     }
     if ($LASTEXITCODE -ne 0) { throw "Failed to roll back alias $alias" }
+}
+if ($result.registration_aliases) {
+    foreach ($property in $result.registration_aliases.PSObject.Properties) {
+        $oldModelfile = Join-Path $before "registration-$($property.Name).Modelfile"
+        if (Test-Path -LiteralPath $oldModelfile) {
+            & ollama create $property.Value -f $oldModelfile
+        } elseif ($property.Value -in $installedAliases) {
+            & ollama rm $property.Value
+        } else {
+            continue
+        }
+        if ($LASTEXITCODE -ne 0) { throw "Failed to roll back registration alias $($property.Value)" }
+    }
 }
 if ($result.role_aliases) {
     foreach ($property in $result.role_aliases.PSObject.Properties) {

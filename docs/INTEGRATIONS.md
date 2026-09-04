@@ -7,7 +7,7 @@ detected tools receive a short handoff in the generated
 
 | Tool | Setup behavior |
 |---|---|
-| VS Code native AI | Uses Ollama's supported launcher with `local-code:daily` |
+| VS Code native AI | Uses Ollama's supported launcher with `local-code:best` |
 | Cline | Uses Ollama's launcher for Cline CLI or the version-gated 4.1.6 VS Code adapter |
 | Codex CLI and App | Uses separate Ollama launch profiles; the CLI also gets `codex-local-code` |
 | OpenCode, Copilot CLI, Qwen Code | Uses each supported Ollama launcher |
@@ -23,7 +23,7 @@ rewrite.
 
 ## Role mapping
 
-- Agent/chat/edit/tool use: `local-code:daily`
+- Agent/chat/edit/tool use: `local-code:best`
 - Inline autocomplete, when selected: `local-code:autocomplete`
 - Embeddings/indexing, when selected: `local-code:embedding`
 

@@ -1,0 +1,82 @@
+{
+  "captured_at": "2026-08-17T18:13:54-0400",
+  "endpoint": "http://127.0.0.1:11434",
+  "kv_cache_type": "q8_0",
+  "results": [
+    {
+      "candidate_context": 32768,
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-safe",
+      "passed": true,
+      "reported_context": 32768,
+      "size_bytes": 17399745083,
+      "size_vram_bytes": 17399745083,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 32000966656,
+        "used_bytes": 36522868736
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 14433218560,
+        "used_bytes": 54090616832
+      },
+      "load_duration_seconds": 24.907,
+      "prompt_eval_rate": 126.543,
+      "generation_rate": 53.941,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    },
+    {
+      "candidate_context": 65536,
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+      "passed": true,
+      "reported_context": 65536,
+      "size_bytes": 17536059963,
+      "size_vram_bytes": 17536059963,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 14415831040,
+        "used_bytes": 54108004352
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 14080155648,
+        "used_bytes": 54443679744
+      },
+      "load_duration_seconds": 24.875,
+      "prompt_eval_rate": 124.254,
+      "generation_rate": 54.656,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    },
+    {
+      "candidate_context": 98304,
+      "model": "local-code-candidate:qwen38-27b-mtp-q4-max",
+      "passed": true,
+      "reported_context": 98304,
+      "size_bytes": 17703832123,
+      "size_vram_bytes": 17703832123,
+      "processor": "100% GPU",
+      "ram_before": {
+        "total_bytes": 68523835392,
+        "available_bytes": 14078009344,
+        "used_bytes": 54445826048
+      },
+      "ram_loaded": {
+        "total_bytes": 68523835392,
+        "available_bytes": 12594233344,
+        "used_bytes": 55929602048
+      },
+      "load_duration_seconds": 25.469,
+      "prompt_eval_rate": 121.929,
+      "generation_rate": 54.949,
+      "generations_passed": 3,
+      "warnings": [],
+      "reason": "allocated exact context; three generations; fully GPU resident"
+    }
+  ]
+}

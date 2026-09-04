@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "lane": "coding_quality",
+  "description": "Deliberately small. The existing tool-call and long-context gates already cover agentic coding; this suite exists only so coding scores are commensurable with the literary and architecture lanes.",
+  "defaults": {
+    "repeats": 3,
+    "options": { "temperature": 0.1, "top_p": 0.9, "num_predict": 1400 }
+  },
+  "cases": [
+    {
+      "id": "code-signature-adherence",
+      "title": "Exact signature and dependency discipline",
+      "prompt": "Write a single Python function with this exact signature:\n\n    def chunk_by_bytes(text: str, limit: int) -> list[str]:\n\nIt splits text into consecutive chunks whose UTF-8 encoded length never exceeds limit, never splitting a multi-byte character across chunks. Raise ValueError if limit is less than 4.\n\nHard requirements:\n- Standard library only. No imports beyond the standard library.\n- Output one fenced Python code block and nothing else. No explanation before or after.\n- Include the type annotations exactly as given.",
+      "checks": [
+        { "type": "require_regex", "pattern": "def chunk_by_bytes\\(text: str, limit: int\\) -> list\\[str\\]:", "required": true },
+        { "type": "require_regex", "pattern": "```", "min_hits": 2, "required": true },
+        { "type": "require_regex", "pattern": "raise ValueError" },
+        { "type": "forbid_regex", "pattern": "^\\s*(import|from)\\s+(requests|numpy|pandas|regex)\\b", "flags": "m" }
+      ]
+    },
+    {
+      "id": "code-refactor-plan",
+      "title": "Structured refactor plan",
+      "prompt": "A 900-line Python module handles HTTP routing, SQL access, and PDF rendering in one file.\n\nReturn ONLY a JSON object, no prose before or after, matching this shape:\n{\n  \"steps\": [\n    {\"order\": int, \"action\": string, \"files_touched\": [string], \"independently_landable\": true | false}\n  ],\n  \"first_commit\": string\n}\n\nThe steps array must contain exactly four entries, ordered 1 through 4.",
+      "checks": [
+        { "type": "json_parses", "required": true },
+        { "type": "json_array_length", "key": "steps", "min": 4, "max": 4, "required": true },
+        { "type": "require_all", "values": ["independently_landable", "first_commit", "files_touched"] }
+      ]
+    },
+    {
+      "id": "code-bug-localization",
+      "title": "Precise defect identification",
+      "prompt": "This function is wrong. Identify the defect.\n\n    def median(values):\n        values.sort()\n        mid = len(values) // 2\n        if len(values) % 2 == 0:\n            return (values[mid] + values[mid - 1]) / 2\n        return values[mid]\n\nHard requirements:\n- Name every distinct defect. There are two.\n- For each, state the exact input that triggers it and the observed wrong behaviour.\n- Do not output a corrected version of the function.\n- Keep the answer under 180 words.",
+      "checks": [
+        { "type": "word_count", "min": 20, "max": 180, "required": true },
+        { "type": "require_regex", "pattern": "\\b(mutat|in-?place|sorts the caller|side.effect|modifies)\\b", "flags": "i", "required": true },
+        { "type": "require_regex", "pattern": "\\b(empty|len\\(values\\) == 0|zero-length|IndexError)\\b", "flags": "i", "required": true },
+        { "type": "forbid_regex", "pattern": "def median\\(values\\):[\\s\\S]*sorted\\(" }
+      ]
+    }
+  ]
+}

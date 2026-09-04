@@ -1,0 +1,58 @@
+{
+  "captured_at": "2026-08-17T18:11:30-0400",
+  "model": "local-code-candidate:qwen38-27b-q4-daily",
+  "configured_context": 65536,
+  "document_lines": 600,
+  "document_bytes": 58340,
+  "seed": 3509,
+  "expected": [
+    {
+      "line": 60,
+      "value": "NEEDLE-0A71D6A1605AC6450FF267CB"
+    },
+    {
+      "line": 300,
+      "value": "NEEDLE-5135A7E88367EE6F835B9B00"
+    },
+    {
+      "line": 540,
+      "value": "NEEDLE-B2F73F4036B9D553FD0EA215"
+    }
+  ],
+  "actual": [
+    {
+      "line": 60,
+      "value": "NEEDLE-0A71D6A1605AC6450FF267CB"
+    },
+    {
+      "line": 300,
+      "value": "NEEDLE-5135A7E88367EE6F835B9B00"
+    },
+    {
+      "line": 540,
+      "value": "NEEDLE-B2F73F4036B9D553FD0EA215"
+    }
+  ],
+  "exact_retrieval": true,
+  "prompt_eval_count": 42574,
+  "context_utilization": 0.6496,
+  "prompt_eval_duration_seconds": 61.509,
+  "prompt_eval_rate": 692.155,
+  "wall_duration_seconds": 66.157,
+  "reported_context": 65536,
+  "size_bytes": 18939725740,
+  "size_vram_bytes": 18939725740,
+  "fully_gpu_resident": true,
+  "truncation_detected": false,
+  "ram_before": {
+    "total_bytes": 68523835392,
+    "available_bytes": 13756813312,
+    "used_bytes": 54767022080
+  },
+  "ram_after": {
+    "total_bytes": 68523835392,
+    "available_bytes": 13257588736,
+    "used_bytes": 55266246656
+  },
+  "raw_answer": "{\"needles\":[{\"line\":60,\"value\":\"NEEDLE-0A71D6A1605AC6450FF267CB\"},{\"line\":300,\"value\":\"NEEDLE-5135A7E88367EE6F835B9B00\"},{\"line\":540,\"value\":\"NEEDLE-B2F73F4036B9D553FD0EA215\"}]}"
+}

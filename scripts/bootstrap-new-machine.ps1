@@ -211,7 +211,7 @@ $bootstrapResult = [ordered]@{
     captured_at = [DateTimeOffset]::Now.ToString('o')
     lane = $Lane
     base_model = $selected.base_model
-    daily_alias = $selected.aliases.daily
+    daily_alias = $selected.roles.agent.alias
     daily_context = $selected.contexts.daily
     roles = $selected.roles
     ollama_endpoint = $endpoint
@@ -236,7 +236,7 @@ if ($FriendlyOutput) {
     )
     Write-Host ''
     Write-Host 'Setup complete.'
-    Write-Host "Agent:       $($selected.aliases.daily) ($($selected.contexts.daily) tokens)"
+    Write-Host "Agent:       $($selected.roles.agent.display_name) as $($selected.roles.agent.alias) ($($selected.contexts.daily) tokens)"
     Write-Host "Extra roles: $(if ($extraRoles.Count) { $extraRoles -join ', ' } else { 'none on this VRAM tier' })"
     Write-Host "Configured:  $(if ($configured.Count) { $configured -join ', ' } else { 'no installed harnesses detected' })"
     if ($guided.Count) { Write-Host "Guided:      $($guided -join ', ')" }

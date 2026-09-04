@@ -32,7 +32,7 @@
       "legacy_extension_version": "4.1.6",
       "roles": ["agent"],
       "minimum_context": 65536,
-      "guide": "In the Cline extension, select Ollama, use http://127.0.0.1:11434, choose local-code:daily, and use the validated context shown above. No API key is required."
+      "guide": "In the Cline extension, select Ollama, use http://127.0.0.1:11434, choose local-code:best, and use the validated context shown above. No API key is required."
     },
     {
       "id": "codex",
@@ -124,7 +124,7 @@
       "detect": {"vscode_extensions": ["rooveterinaryinc.roo-cline"]},
       "mode": "guided",
       "roles": ["agent"],
-      "guide": "Select Ollama, use http://127.0.0.1:11434, and choose local-code:daily. Roo reads the context pinned in the alias."
+      "guide": "Select Ollama, use http://127.0.0.1:11434, and choose local-code:best. Roo reads the context pinned in the alias."
     },
     {
       "id": "jetbrains",
@@ -136,7 +136,7 @@
       },
       "mode": "jetbrains",
       "roles": ["agent"],
-      "guide": "In AI Assistant, add Ollama at http://127.0.0.1:11434 and assign local-code:daily to core features."
+      "guide": "In AI Assistant, add Ollama at http://127.0.0.1:11434 and assign local-code:best to core features."
     },
     {
       "id": "xcode",
@@ -145,7 +145,7 @@
       "detect": {"commands": ["xcodebuild"], "paths": ["/Applications/Xcode.app"]},
       "mode": "guided",
       "roles": ["agent"],
-      "guide": "In Xcode Intelligence settings, add a Locally Hosted provider on port 11434 and select local-code:daily. Add an ACP agent separately for full agent behavior."
+      "guide": "In Xcode Intelligence settings, add a Locally Hosted provider on port 11434 and select local-code:best. Add an ACP agent separately for full agent behavior."
     }
   ]
 }

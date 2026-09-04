@@ -95,6 +95,12 @@ long-context retrieval decide whether it is promoted.
 Every lane selects one tool-capable `agent` model. The recommender uses the
 remaining conservative VRAM budget for optional specialist roles:
 
+- `local-code:best` is the canonical client-facing alias for the validated
+  winner on this machine. Client labels include the resolved model, for example
+  `Best — Qwen 3.5 9B (Q4_K_M)`.
+- `local-code:<catalog-id>` is an immutable, model-specific alias retained for
+  reproducibility. Existing `safe`, `daily`, and `max` aliases remain context
+  profiles and are not repurposed as model-quality ranks.
 - `local-code:autocomplete` uses a compact fill-in-the-middle coding model.
 - `local-code:embedding` uses an embedding model for repository indexing and
   retrieval.
@@ -102,6 +108,12 @@ remaining conservative VRAM budget for optional specialist roles:
 Smaller hosts may receive a smaller autocomplete model or no auxiliary role.
 Larger hosts receive the largest cataloged specialist that fits the remaining
 budget. Setup downloads and publishes only the roles in that host's plan.
+
+The generated `environment_registry` also records distinct `Max`, `Good`, and
+`Fast` alternatives that fit the detected VRAM. Those entries use model-specific
+aliases and remain unpublished until selected and passed through the normal
+benchmark gate. Models without a measured lane score are labeled `Candidate`;
+capability validation alone cannot promote one to `Best`.
 
 `OLLAMA_MAX_LOADED_MODELS=1` remains the conservative default, so roles swap
 through one residency slot rather than accumulating in VRAM.
@@ -121,6 +133,12 @@ These are reference measurements, not fixed recommendations for other machines.
 The specialist lane is an option, not an automatic upgrade. Nominal 19 GiB
 weights on a 24 GiB GPU leave much less KV-cache and runtime headroom than the
 9B model, which is why the staging gate remains mandatory.
+
+Qwen3.8 27B MTP Q4 is also cataloged for 24 GiB hosts after passing the
+allocation, full-GPU-residency, native-tool-use, and long-context gates at
+32K / 64K / 96K on the reference Radeon RX 7900 XTX. It remains unscored and
+cannot win a recommendation lane until comparative quality is adjudicated.
+The retained measurements are under `evidence/qwen38-24gb/`.
 
 ## Maintainer workflow
 

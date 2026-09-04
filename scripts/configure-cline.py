@@ -147,7 +147,7 @@ def inspect(database: Path, settings: dict[str, Any]) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=("apply", "inspect", "rollback"))
-    parser.add_argument("--model", default="local-code:daily")
+    parser.add_argument("--model", default="local-code:best")
     parser.add_argument("--base-url", default="http://127.0.0.1:11434")
     parser.add_argument("--context", type=int, default=65536)
     parser.add_argument("--initialize", action="store_true", help="Create the Cline state row after the extension is installed on a fresh profile")

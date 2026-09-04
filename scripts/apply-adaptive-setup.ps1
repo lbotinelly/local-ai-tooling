@@ -28,6 +28,7 @@ $summary = [ordered]@{
     detected_vram_gib = $plan.host.accelerator.vram_total_gib
     base_model = $choice.base_model
     aliases = $choice.aliases
+    registration = $choice.registration
     contexts = $choice.contexts
     requires_benchmark = $choice.requires_benchmark
     pull_requested = [bool]$Pull
@@ -104,6 +105,13 @@ foreach ($role in $auxiliaryRoles) {
     if ($LASTEXITCODE -ne 0) { throw "Failed to create staging role alias $stagingAlias" }
 }
 
+# An interrupted prior run can leave one of the deterministic staging aliases
+# loaded. Clear only aliases owned by this setup before the isolation benchmark.
+foreach ($stagingAlias in @($staging.Values) + @($roleStaging.Values)) {
+    & ollama stop $stagingAlias | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Failed to unload stale staging alias $stagingAlias" }
+}
+
 $benchmarkOutput = Join-Path $artifactDir 'context-benchmarks.json'
 $benchmarkArgs = @(
     (Join-Path $PSScriptRoot 'benchmark_contexts.py'), '--endpoint', $Endpoint,
@@ -166,8 +174,18 @@ foreach ($property in $roleAliases.GetEnumerator()) {
 foreach ($property in $disabledRoleAliases.GetEnumerator()) {
     Save-AliasModelfile $property.Value (Join-Path $backupDir "disabled-$($property.Key).Modelfile")
 }
+$registrationAliases = [ordered]@{
+    best = $choice.registration.alias
+    model = $choice.registration.model_alias
+}
+foreach ($property in $registrationAliases.GetEnumerator()) {
+    if ($property.Value -in $existing) {
+        Save-AliasModelfile $property.Value (Join-Path $backupDir "registration-$($property.Key).Modelfile")
+    }
+}
 $summary.role_aliases = $roleAliases
 $summary.disabled_role_aliases = $disabledRoleAliases
+$summary.registration_aliases = $registrationAliases
 $summary.artifact_directory = $artifactDir
 $summary.benchmarks = @($benchmarkOutput, $toolOutput, $canaryOutput, $roleValidationOutput)
 $summary.integrations = $null
@@ -185,6 +203,10 @@ foreach ($profile in @('safe', 'daily', 'max')) {
     & ollama create $alias -f $modelfile
     if ($LASTEXITCODE -ne 0) { throw "Failed to promote $alias" }
 }
+foreach ($property in $registrationAliases.GetEnumerator()) {
+    & ollama create $property.Value -f (Join-Path $artifactDir 'Modelfile.daily')
+    if ($LASTEXITCODE -ne 0) { throw "Failed to promote registration alias $($property.Value)" }
+}
 foreach ($role in $auxiliaryRoles) {
     $roleName = $role.name
     $alias = $role.choice.alias
@@ -200,7 +222,7 @@ Save-ApplyState 'MODELS_PROMOTED'
 
 $compactLimit = [Math]::Floor($dailyContext * 5 / 6)
 $codexProfile = @"
-model = "$($choice.aliases.daily)"
+model = "$($choice.roles.agent.alias)"
 model_provider = "ollama"
 oss_provider = "ollama"
 model_context_window = $dailyContext
@@ -210,14 +232,14 @@ model_auto_compact_token_limit_scope = "total"
 $codexProfile | Set-Content -LiteralPath (Join-Path $artifactDir 'local-code.config.toml') -Encoding utf8
 $codexLauncher = @"
 param([Parameter(ValueFromRemainingArguments = `$true)][string[]]`$CodexArguments)
-& codex --oss --local-provider ollama --model '$($choice.aliases.daily)' --config 'model_context_window=$dailyContext' --config 'model_auto_compact_token_limit=$compactLimit' --config 'model_auto_compact_token_limit_scope="total"' @CodexArguments
+& codex --oss --local-provider ollama --model '$($choice.roles.agent.alias)' --config 'model_context_window=$dailyContext' --config 'model_auto_compact_token_limit=$compactLimit' --config 'model_auto_compact_token_limit_scope="total"' @CodexArguments
 exit `$LASTEXITCODE
 "@
 $codexLauncher | Set-Content -LiteralPath (Join-Path $artifactDir 'codex-local-code.ps1') -Encoding utf8
 
 if ($clineRequested) {
     $clineSnapshot = Join-Path $artifactDir 'cline-state-before.json'
-    & python (Join-Path $PSScriptRoot 'configure-cline.py') apply --model $choice.aliases.daily --context $dailyContext `
+    & python (Join-Path $PSScriptRoot 'configure-cline.py') apply --model $choice.roles.agent.alias --context $dailyContext `
         --snapshot $clineSnapshot --initialize
     if ($LASTEXITCODE -ne 0) {
         if (Test-Path -LiteralPath $clineSnapshot) {

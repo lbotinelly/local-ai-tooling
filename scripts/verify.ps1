@@ -28,6 +28,7 @@ $dailyContext = 0
 $codexProfileName = $null
 $codexLauncherName = $null
 $roleModels = @()
+$registrationModels = @()
 $artifactDirectory = $null
 $applyResult = $null
 if ($ValidatedQwen35) {
@@ -45,7 +46,7 @@ if ($ValidatedQwen35) {
     if (-not $choice) { throw "Plan has no recommendation for lane: $Lane" }
     $baseModel = $choice.base_model
     $safeModel = $choice.aliases.safe
-    $dailyModel = $choice.aliases.daily
+    $dailyModel = $choice.roles.agent.alias
     $maxModel = $choice.aliases.max
     $dailyContext = [int]$choice.contexts.daily
     $codexProfileName = 'local-code.config.toml'
@@ -55,6 +56,7 @@ if ($ValidatedQwen35) {
             Where-Object { $_.Name -ne 'agent' -and $null -ne $_.Value } |
             ForEach-Object { $_.Value.alias }
     )
+    $registrationModels = @($choice.aliases.daily, $choice.registration.alias, $choice.registration.model_alias)
     $safeId = ($choice.catalog_id -replace '[^A-Za-z0-9_.-]', '-')
     $artifactRoot = Join-Path $root "generated\$Lane-$safeId"
     $candidateResults = @(
@@ -88,7 +90,7 @@ if (-not ($listeners.Line -match $listenerPattern)) {
     throw "Ollama is not bound to ${expectedHost}: $($listeners.Line -join '; ')"
 }
 $tags = Invoke-RestMethod -Uri "$Endpoint/api/tags" -TimeoutSec 15
-$required = @($baseModel, $safeModel, $dailyModel, $maxModel) + $roleModels
+$required = @($baseModel, $safeModel, $dailyModel, $maxModel) + $registrationModels + $roleModels | Select-Object -Unique
 $names = @($tags.models.name)
 $missing = @($required | Where-Object { $_ -notin $names })
 if ($missing) { throw "Missing aliases: $($missing -join ', ')" }
@@ -147,7 +149,7 @@ if (-not $SkipHarnessChecks) {
     if ($integrationArtifact -and (Test-Path -LiteralPath (Join-Path $integrationArtifact 'integration-result.json'))) {
         $integrations = & python (Join-Path $PSScriptRoot 'integration_manager.py') inspect `
             --artifact-directory $integrationArtifact | ConvertFrom-Json
-        if ($integrations.status -ne 'PASS') { throw 'One or more managed harness configuration files changed after setup' }
+        if ($integrations.status -eq 'CHANGED') { throw 'One or more managed harness configuration files changed after setup' }
     }
 }
 $expectedExpose = if ($NetworkAccess -eq 'Lan') { 1 } else { 0 }

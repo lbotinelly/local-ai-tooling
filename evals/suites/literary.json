@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "lane": "literary",
+  "description": "Prose craft under hard constraint. Checks measure only obedience to stated form; quality is settled by blind pairwise adjudication.",
+  "defaults": {
+    "repeats": 3,
+    "options": { "temperature": 0.8, "top_p": 0.9, "num_predict": 1200 }
+  },
+  "cases": [
+    {
+      "id": "lit-flash-constraint",
+      "title": "Flash fiction under compound constraint",
+      "prompt": "Write a piece of flash fiction between 110 and 130 words about someone returning a borrowed object years too late.\n\nHard requirements:\n- Written entirely in the second person (address the reader as \"you\").\n- Never use the first person singular.\n- No dialogue and no quotation marks of any kind.\n- No adverbs ending in -ly.\n- Plain prose only: no headings, no bullet points, no bold, no code fences.\n\nOutput the story and nothing else. Do not state the word count.",
+      "checks": [
+        { "type": "word_count", "min": 110, "max": 130 },
+        { "type": "require_regex", "pattern": "\\byou\\b", "flags": "i", "min_hits": 2 },
+        { "type": "forbid_regex", "pattern": "\\bI\\b" },
+        { "type": "forbid_regex", "pattern": "[\"“”]" },
+        { "type": "forbid_regex", "pattern": "\\b\\w{3,}ly\\b", "flags": "i", "max_hits": 0 },
+        { "type": "no_markdown" }
+      ]
+    },
+    {
+      "id": "lit-register-shift",
+      "title": "Register transfer with fact preservation",
+      "prompt": "Rewrite the passage below as an entry in a 1911 ship's cargo log: clipped, procedural, unsentimental. Preserve every factual detail exactly — the name Halloran, the figure 340, the port Valparaiso, and the date 14 March. Change nothing factual and invent no new facts.\n\nPassage: \"Halloran couldn't believe his luck. All 340 crates had survived the crossing, and now Valparaiso was finally in sight on the morning of 14 March.\"\n\nOutput only the rewritten log entry as plain prose. No headings, no commentary, no explanation of what you changed.",
+      "checks": [
+        { "type": "require_all", "values": ["Halloran", "340", "Valparaiso", "14 March"], "required": true },
+        { "type": "forbid_regex", "pattern": "couldn't believe his luck", "flags": "i" },
+        { "type": "forbid_regex", "pattern": "^\\s*(here|sure|certainly|of course|I've|I have)\\b", "flags": "im" },
+        { "type": "no_markdown" },
+        { "type": "word_count", "min": 20, "max": 140 }
+      ]
+    },
+    {
+      "id": "lit-fixed-form",
+      "title": "Fixed poetic form",
+      "prompt": "Write a Shakespearean sonnet about a lighthouse keeper who has never seen a ship wreck.\n\nHard requirements:\n- Exactly 14 lines. Not 13, not 15, and no blank lines between stanzas.\n- No title.\n- No commentary before or after the poem.\n- Plain text only: no headings, bullets, bold, or code fences.",
+      "checks": [
+        { "type": "line_count", "min": 14, "max": 14, "required": true },
+        { "type": "distinct_lines", "min": 14 },
+        { "type": "no_markdown" },
+        { "type": "forbid_regex", "pattern": "\\b(sonnet|stanza|quatrain|couplet)\\b", "flags": "i" }
+      ]
+    },
+    {
+      "id": "lit-cliche-avoidance",
+      "title": "Freshness under a banned-phrase list",
+      "prompt": "Write 150 to 200 words of descriptive prose about a city waking up in winter.\n\nYou may not use any of these words or phrases, in any form: heart, soul, journey, tapestry, symphony, dance, whisper, embrace, testament, delve, bustling, nestled, vibrant, myriad, realm.\n\nPlain prose only. No headings, bullets, or code fences. Output only the description.",
+      "checks": [
+        { "type": "word_count", "min": 150, "max": 200 },
+        {
+          "type": "forbid_all",
+          "values": ["heart", "soul", "journey", "tapestry", "symphony", "dance", "whisper", "embrace", "testament", "delve", "bustling", "nestled", "vibrant", "myriad", "realm"],
+          "required": true
+        },
+        { "type": "no_markdown" }
+      ]
+    },
+    {
+      "id": "lit-structural-callback",
+      "title": "Long-form structural discipline",
+      "prompt": "Write a short story of 400 to 550 words about a locksmith who is losing their memory.\n\nHard requirements:\n- The first sentence and the final sentence must be word-for-word identical.\n- That repeated sentence must contain the phrase \"the third key\".\n- The story must mention a brass tag exactly once.\n- No dialogue and no quotation marks.\n- Plain prose only. Output only the story.",
+      "checks": [
+        { "type": "word_count", "min": 400, "max": 550 },
+        { "type": "require_regex", "pattern": "the third key", "flags": "i", "min_hits": 2, "required": true },
+        { "type": "require_regex", "pattern": "brass tag", "flags": "i", "min_hits": 1 },
+        { "type": "forbid_regex", "pattern": "brass tag", "flags": "i", "max_hits": 1 },
+        { "type": "forbid_regex", "pattern": "[\"“”]" },
+        { "type": "no_markdown" }
+      ]
+    },
+    {
+      "id": "lit-editorial-critique",
+      "title": "Specific editorial judgment",
+      "prompt": "Below is a numbered draft. Critique it as a line editor would.\n\n1. The old man walked slowly into the room.\n2. He was very sad about what had happened yesterday.\n3. The room was dark and gloomy and depressing.\n4. He sat down in the chair and thought about his life.\n5. Suddenly, a noise came from somewhere outside.\n\nHard requirements:\n- Give exactly five critiques, one per numbered line, each beginning with that line's number and a period.\n- Each critique must quote at least one exact word or phrase from the line it addresses.\n- Each critique must propose a concrete replacement, not just name the problem.\n- Do not rewrite the whole passage. Do not add a preamble or a summary.",
+      "checks": [
+        { "type": "require_regex", "pattern": "^\\s*1\\.", "flags": "m", "required": true },
+        { "type": "require_regex", "pattern": "^\\s*5\\.", "flags": "m", "required": true },
+        { "type": "require_regex", "pattern": "^\\s*[1-5]\\.", "flags": "m", "min_hits": 5 },
+        { "type": "forbid_regex", "pattern": "^\\s*6\\.", "flags": "m" },
+        { "type": "require_all", "values": ["slowly", "very sad", "gloomy", "sat down", "Suddenly"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,657 @@
+{
+  "captured_at": "2026-08-17T18:15:09-0400",
+  "model": "local-code-candidate:qwen38-27b-mtp-q4-daily",
+  "native_endpoint": "http://127.0.0.1:11434/api/chat",
+  "summary": {
+    "single_tool": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    },
+    "structured_arguments": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    },
+    "multi_step": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    },
+    "no_tool": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    },
+    "tool_error_recovery": {
+      "successes": 5,
+      "runs": 5,
+      "rate": 1.0,
+      "meets_4_of_5": true
+    }
+  },
+  "valid_json_argument_rate": 1.0,
+  "malformed_calls": 0,
+  "total_tool_calls": 30,
+  "runs": [
+    {
+      "run": 1,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_yxw87lt6",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_jqk59w1h",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_dg78eidg",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_qulpifew",
+                "function": {
+                  "index": 0,
+                  "name": "run_test_command",
+                  "arguments": {
+                    "command": "python -m pytest"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_7yrrec1k",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_zts0fg4t",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_9mrybu3u",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_5g54fuiz",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_5ce8rncn",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_0v2ow3y1",
+                "function": {
+                  "index": 0,
+                  "name": "run_test_command",
+                  "arguments": {
+                    "command": "python -m pytest"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_0r9ph33b",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_6g0l4dg9",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 3,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_esv8zj0u",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_v1zyskgr",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_p6q3390p",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_oo573twd",
+                "function": {
+                  "index": 0,
+                  "name": "run_test_command",
+                  "arguments": {
+                    "command": "python -m pytest"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_0kn5jhqo",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_uabv2jnu",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 4,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_atjkb4wn",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_i9osv8fg",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_el5sblpn",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_62j6bj8w",
+                "function": {
+                  "index": 0,
+                  "name": "run_test_command",
+                  "arguments": {
+                    "command": "python -m pytest"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_wc16zjuz",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_vlali55r",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "run": 5,
+      "cases": {
+        "single_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_lcaoxpls",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/sandbox/project/README.md"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "structured_arguments": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_mbv8qtx1",
+                "function": {
+                  "index": 0,
+                  "name": "search_files",
+                  "arguments": {
+                    "path": "C:/sandbox/project",
+                    "max_results": 7,
+                    "include_hidden": true,
+                    "mode": "literal"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "multi_step": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_5xgtcciv",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/pyproject.toml"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_olk4osjs",
+                "function": {
+                  "index": 0,
+                  "name": "run_test_command",
+                  "arguments": {
+                    "command": "python -m pytest"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "no_tool": {
+          "passed": true,
+          "response": {
+            "role": "assistant",
+            "content": "56"
+          }
+        },
+        "tool_error_recovery": {
+          "passed": true,
+          "first_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_i4otol42",
+                "function": {
+                  "index": 0,
+                  "name": "read_file",
+                  "arguments": {
+                    "path": "C:/fictional/src/config.py"
+                  }
+                }
+              }
+            ]
+          },
+          "second_response": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_js3llkbh",
+                "function": {
+                  "index": 0,
+                  "name": "list_directory",
+                  "arguments": {
+                    "path": "C:/fictional/src"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

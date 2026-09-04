@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated": "2026-08-08",
+  "updated": "2026-08-17",
   "policy": {
     "minimum_free_vram_gib": 1.0,
     "coding_context_floor": 65536,
@@ -10,6 +10,8 @@
     {"name": "Ollama context length", "url": "https://docs.ollama.com/context-length"},
     {"name": "Ollama FAQ / KV cache", "url": "https://docs.ollama.com/faq"},
     {"name": "Qwen3.5 tags", "url": "https://ollama.com/library/qwen3.5/tags"},
+    {"name": "Qwen3.8-27B model card", "url": "https://huggingface.co/Qwen/Qwen3.8-27B"},
+    {"name": "Qwen3.8 tags", "url": "https://ollama.com/library/qwen3.8/tags"},
     {"name": "Qwen3-Coder tags", "url": "https://ollama.com/library/qwen3-coder/tags"},
     {"name": "Qwen3-Coder announcement", "url": "https://qwenlm.github.io/blog/qwen3-coder/"},
     {"name": "Devstral Small 2 tags", "url": "https://ollama.com/library/devstral-small-2/tags"},
@@ -22,6 +24,7 @@
     "autocomplete": [
       {
         "id": "qwen25-coder-05b-base",
+        "display_name": "Qwen 2.5 Coder 0.5B Base",
         "ollama_tag": "qwen2.5-coder:0.5b-base",
         "weight_gib": 0.52,
         "budget_gib": 1.0,
@@ -30,6 +33,7 @@
       },
       {
         "id": "qwen25-coder-15b-base",
+        "display_name": "Qwen 2.5 Coder 1.5B Base",
         "ollama_tag": "qwen2.5-coder:1.5b-base",
         "weight_gib": 0.97,
         "budget_gib": 2.0,
@@ -38,6 +42,7 @@
       },
       {
         "id": "qwen25-coder-3b-base",
+        "display_name": "Qwen 2.5 Coder 3B Base",
         "ollama_tag": "qwen2.5-coder:3b-base",
         "weight_gib": 1.9,
         "budget_gib": 3.5,
@@ -48,6 +53,7 @@
     "embedding": [
       {
         "id": "embeddinggemma-300m-q4",
+        "display_name": "EmbeddingGemma 300M (Q4)",
         "ollama_tag": "embeddinggemma:300m-qat-q4_0",
         "weight_gib": 0.24,
         "budget_gib": 0.5,
@@ -59,6 +65,7 @@
   "models": [
     {
       "id": "qwen35-2b-q4",
+      "display_name": "Qwen 3.5 2B (Q4_K_M)",
       "ollama_tag": "qwen3.5:2b-q4_K_M",
       "family": "qwen3.5",
       "weight_gib": 1.9,
@@ -70,6 +77,7 @@
     },
     {
       "id": "qwen35-4b-q4",
+      "display_name": "Qwen 3.5 4B (Q4_K_M)",
       "ollama_tag": "qwen3.5:4b-q4_K_M",
       "family": "qwen3.5",
       "weight_gib": 3.4,
@@ -81,6 +89,7 @@
     },
     {
       "id": "qwen35-9b-q4",
+      "display_name": "Qwen 3.5 9B (Q4_K_M)",
       "ollama_tag": "qwen3.5:9b-q4_K_M",
       "family": "qwen3.5",
       "weight_gib": 6.6,
@@ -98,6 +107,7 @@
     },
     {
       "id": "qwen35-9b-q8",
+      "display_name": "Qwen 3.5 9B (Q8_0)",
       "ollama_tag": "qwen3.5:9b-q8_0",
       "family": "qwen3.5",
       "weight_gib": 11.0,
@@ -109,6 +119,7 @@
     },
     {
       "id": "gpt-oss-20b",
+      "display_name": "GPT-OSS 20B",
       "ollama_tag": "gpt-oss:20b",
       "family": "gpt-oss",
       "weight_gib": 14.0,
@@ -120,6 +131,7 @@
     },
     {
       "id": "devstral-small2-q4",
+      "display_name": "Devstral Small 2 24B (Q4_K_M)",
       "ollama_tag": "devstral-small-2:24b-instruct-2512-q4_K_M",
       "family": "devstral",
       "weight_gib": 15.0,
@@ -131,6 +143,7 @@
     },
     {
       "id": "qwen35-27b-q4",
+      "display_name": "Qwen 3.5 27B (Q4_K_M)",
       "ollama_tag": "qwen3.5:27b-q4_K_M",
       "family": "qwen3.5",
       "weight_gib": 17.0,
@@ -141,7 +154,21 @@
       "scores": {"balanced": 90, "long_context": 79, "coding_quality": 85, "fast": 34}
     },
     {
+      "id": "qwen38-27b-mtp-q4",
+      "display_name": "Qwen 3.8 27B MTP (Q4_K_M)",
+      "ollama_tag": "qwen3.8:27b-mtp-q4_K_M",
+      "family": "qwen3.8",
+      "weight_gib": 18.0,
+      "native_context": 262144,
+      "capabilities": ["tools", "thinking", "vision"],
+      "min_vram_gib": 24,
+      "contexts": {"safe": 32768, "daily": 65536, "max": 98304},
+      "scores": {},
+      "validation": {"host_vram_gib": 24, "safe": 32768, "daily": 65536, "max": 98304, "status": "passed"}
+    },
+    {
       "id": "qwen3-coder-30b-q4",
+      "display_name": "Qwen 3 Coder 30B-A3B (Q4_K_M)",
       "ollama_tag": "qwen3-coder:30b-a3b-q4_K_M",
       "family": "qwen3-coder",
       "weight_gib": 19.0,
@@ -153,6 +180,7 @@
     },
     {
       "id": "qwen35-35b-a3b-q4",
+      "display_name": "Qwen 3.5 35B-A3B (Q4_K_M)",
       "ollama_tag": "qwen3.5:35b-a3b-q4_K_M",
       "family": "qwen3.5",
       "weight_gib": 24.0,
@@ -164,6 +192,7 @@
     },
     {
       "id": "qwen3-coder-30b-q8",
+      "display_name": "Qwen 3 Coder 30B-A3B (Q8_0)",
       "ollama_tag": "qwen3-coder:30b-a3b-q8_0",
       "family": "qwen3-coder",
       "weight_gib": 32.0,
@@ -175,6 +204,7 @@
     },
     {
       "id": "qwen35-35b-a3b-q8",
+      "display_name": "Qwen 3.5 35B-A3B (Q8_0)",
       "ollama_tag": "qwen3.5:35b-a3b-q8_0",
       "family": "qwen3.5",
       "weight_gib": 39.0,
@@ -186,6 +216,7 @@
     },
     {
       "id": "gpt-oss-120b",
+      "display_name": "GPT-OSS 120B",
       "ollama_tag": "gpt-oss:120b",
       "family": "gpt-oss",
       "weight_gib": 65.0,
@@ -197,6 +228,7 @@
     },
     {
       "id": "qwen35-122b-a10b-q4",
+      "display_name": "Qwen 3.5 122B-A10B (Q4_K_M)",
       "ollama_tag": "qwen3.5:122b-a10b-q4_K_M",
       "family": "qwen3.5",
       "weight_gib": 81.0,

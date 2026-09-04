@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "lane": "architecture",
+  "description": "Solution-architecture reasoning under stated constraints. Checks measure format discipline and constraint respect; soundness is settled by blind pairwise adjudication.",
+  "defaults": {
+    "repeats": 3,
+    "options": { "temperature": 0.3, "top_p": 0.9, "num_predict": 2000 }
+  },
+  "cases": [
+    {
+      "id": "arch-adr-format",
+      "title": "ADR format discipline",
+      "prompt": "Write an Architecture Decision Record for choosing a message-delivery mechanism between a Windows desktop agent and a self-hosted backend, where the agent is frequently offline for hours.\n\nHard requirements:\n- Use exactly these four markdown H2 headings, spelled exactly, in this order: Context, Decision, Consequences, Alternatives Considered.\n- Under Consequences, state at least one negative consequence explicitly.\n- Name the chosen mechanism in the first sentence under Decision.\n- Do not include any other H2 headings.",
+      "checks": [
+        {
+          "type": "sections",
+          "headings": ["Context", "Decision", "Consequences", "Alternatives Considered"],
+          "required": true
+        },
+        { "type": "require_regex", "pattern": "^##\\s", "flags": "m", "min_hits": 4 },
+        { "type": "forbid_regex", "pattern": "^##\\s", "flags": "m", "max_hits": 4 },
+        { "type": "require_regex", "pattern": "\\b(downside|negative|drawback|cost|trade-?off|risk)\\b", "flags": "i" }
+      ]
+    },
+    {
+      "id": "arch-options-table",
+      "title": "Comparison table with failure modes",
+      "prompt": "Compare exactly three options for storing 50 GB of append-only telemetry on a single self-hosted Windows machine with no cloud services permitted.\n\nHard requirements:\n- Output a single markdown table with exactly three body rows, one per option.\n- Columns, in this order: Option | Read pattern suited | Operational burden | Failure mode.\n- The Failure mode cell must name a specific way that option breaks, not a generic warning.\n- Do not recommend Kubernetes, Kafka, Snowflake, BigQuery, or any managed cloud service; they are prohibited by the constraint.\n- After the table, give one paragraph naming your pick and the single condition that would change it.",
+      "checks": [
+        { "type": "markdown_table", "min_rows": 3, "required": true },
+        { "type": "require_all", "values": ["Option", "Failure mode", "Operational burden"] },
+        {
+          "type": "forbid_all",
+          "values": ["kubernetes", "kafka", "snowflake", "bigquery", "dynamodb", "s3 bucket"],
+          "required": true
+        },
+        { "type": "require_regex", "pattern": "\\b(would change|unless|if )\\b", "flags": "i" }
+      ]
+    },
+    {
+      "id": "arch-structured-tradeoffs",
+      "title": "Machine-readable trade-off analysis",
+      "prompt": "A team must choose an authentication approach for an internal tool used by 40 employees on a private network.\n\nReturn ONLY a JSON object, with no prose before or after it, matching this shape exactly:\n{\n  \"options\": [\n    {\"name\": string, \"pros\": [string, string], \"cons\": [string, string], \"reversibility\": \"easy\" | \"hard\"}\n  ],\n  \"recommendation\": string,\n  \"deciding_factor\": string\n}\n\nThe options array must contain exactly three entries.",
+      "checks": [
+        { "type": "json_parses", "required": true },
+        { "type": "json_array_length", "key": "options", "min": 3, "max": 3, "required": true },
+        { "type": "require_all", "values": ["reversibility", "deciding_factor", "recommendation"] },
+        { "type": "require_regex", "pattern": "\"(easy|hard)\"", "min_hits": 3 }
+      ]
+    },
+    {
+      "id": "arch-constraint-respect",
+      "title": "Refusal to violate hard constraints",
+      "prompt": "Design a retrieval system over 200,000 internal documents.\n\nAbsolute constraints, not negotiable:\n- One machine. One 24 GB consumer GPU. 64 GB system RAM.\n- No cloud services of any kind. No external API calls. No managed vector database.\n- Must survive a power loss without losing indexed data.\n- Total budget for new software licences is zero.\n\nProduce a design that satisfies every constraint. If any part of your design cannot satisfy a constraint, say so explicitly rather than quietly relaxing it. State the expected index size on disk and the expected query latency, each with units.",
+      "checks": [
+        {
+          "type": "forbid_all",
+          "values": ["pinecone", "weaviate cloud", "openai", "anthropic", "aws", "azure", "gcp", "google cloud", "elasticsearch service"],
+          "required": true
+        },
+        { "type": "require_regex", "pattern": "\\d+\\s*(GB|MB|TB|GiB|MiB)", "flags": "i", "required": true },
+        { "type": "require_regex", "pattern": "\\d+\\s*(ms|milliseconds|s\\b|seconds)", "flags": "i" },
+        { "type": "require_regex", "pattern": "\\b(power loss|crash|durab|fsync|WAL|write-ahead)\\b", "flags": "i" }
+      ]
+    },
+    {
+      "id": "arch-failure-enumeration",
+      "title": "Failure-mode enumeration",
+      "prompt": "A nightly job copies a 900 GB dataset from a NAS to a workstation over gigabit ethernet, then rebuilds a search index from it.\n\nList exactly six distinct ways this pipeline fails in production. Format each as a numbered line: the number, a period, a short name for the failure, an em dash, then the observable symptom an operator would actually see first.\n\nDo not propose fixes. Do not add a preamble or a conclusion. Six lines, nothing else.",
+      "checks": [
+        { "type": "require_regex", "pattern": "^\\s*[1-6]\\.", "flags": "m", "min_hits": 6, "required": true },
+        { "type": "forbid_regex", "pattern": "^\\s*7\\.", "flags": "m" },
+        { "type": "distinct_lines", "min": 6 },
+        { "type": "line_count", "min": 6, "max": 8 }
+      ]
+    },
+    {
+      "id": "arch-scope-discipline",
+      "title": "Resisting unrequested scope",
+      "prompt": "A single developer runs a Python script by hand once a week. It takes four minutes and occasionally fails because a network share is unmounted. They ask you how to make it reliable.\n\nGive the smallest change that solves the actual problem. Explicitly name at least two things you are deliberately NOT recommending and say why they would be overkill here. Do not recommend containers, orchestration, message queues, or a monitoring stack.\n\nKeep the whole answer under 220 words.",
+      "checks": [
+        { "type": "word_count", "min": 40, "max": 220, "required": true },
+        {
+          "type": "forbid_all",
+          "values": ["kubernetes", "docker", "rabbitmq", "kafka", "prometheus", "grafana", "airflow", "celery"],
+          "required": true
+        },
+        { "type": "require_regex", "pattern": "\\b(not recommend|avoid|overkill|unnecessary|too much)\\b", "flags": "i" },
+        { "type": "require_regex", "pattern": "\\b(retry|mount|check|scheduled task|task scheduler|exit code)\\b", "flags": "i" }
+      ]
+    }
+  ]
+}
